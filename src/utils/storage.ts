@@ -21,6 +21,7 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   arcadeBestScore: 0,
   memoryBestMoves: 0,
   snakesWins: 0,
+  ludoWins: 0,
   subjects: {
     matematika: emptyStats(),
     ipas: emptyStats(),

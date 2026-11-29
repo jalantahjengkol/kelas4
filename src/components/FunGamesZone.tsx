@@ -10,16 +10,20 @@ import {
   XCircle,
   Play,
   Dices,
+  Grid2x2,
 } from 'lucide-react';
 import { soundFX } from '../utils/sound';
 import { SnakesLaddersGame } from './SnakesLaddersGame';
+import { LudoGame } from './LudoGame';
 
-type FunGameTab = 'ulartangga' | 'tangkap' | 'memori' | 'tekateki';
+type FunGameTab = 'ludo' | 'ulartangga' | 'tangkap' | 'memori' | 'tekateki';
 
 interface FunGamesZoneProps {
+  ludoWins: number;
   snakesWins: number;
   arcadeBestScore: number;
   memoryBestMoves: number;
+  onLudoWin: (bonusXp: number) => void;
   onSnakesWin: (bonusXp: number) => void;
   onArcadeFinish: (score: number) => void;
   onMemoryWin: (moves: number, bonusXp: number) => void;
@@ -629,15 +633,17 @@ function RiddleFunGame({ onCorrect }: { onCorrect: (pts: number) => void }) {
 
 // ---------- Main Zona Main Container ----------
 export function FunGamesZone({
+  ludoWins,
   snakesWins,
   arcadeBestScore,
   memoryBestMoves,
+  onLudoWin,
   onSnakesWin,
   onArcadeFinish,
   onMemoryWin,
   onRiddleCorrect,
 }: FunGamesZoneProps) {
-  const [tab, setTab] = useState<FunGameTab>('ulartangga');
+  const [tab, setTab] = useState<FunGameTab>('ludo');
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -656,6 +662,21 @@ export function FunGamesZone({
           role="tablist"
           aria-label="Pilih Game Hiburan"
         >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'ludo'}
+            onClick={() => {
+              soundFX.click();
+              setTab('ludo');
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+              tab === 'ludo' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Grid2x2 className="w-4 h-4" aria-hidden="true" />
+            <span>Ludo</span>
+          </button>
           <button
             type="button"
             role="tab"
@@ -719,6 +740,7 @@ export function FunGamesZone({
         </div>
       </div>
 
+      {tab === 'ludo' && <LudoGame totalWins={ludoWins} onWin={onLudoWin} />}
       {tab === 'ulartangga' && (
         <SnakesLaddersGame totalWins={snakesWins} onWin={onSnakesWin} />
       )}

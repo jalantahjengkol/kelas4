@@ -100,5 +100,6 @@ export interface PlayerProgress {
   arcadeBestScore: number;
   memoryBestMoves: number;
   snakesWins: number;
+  ludoWins: number;
   subjects: Record<SubjectId, SubjectStats>;
 }

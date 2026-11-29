@@ -130,14 +130,22 @@ export default function App() {
           />
         ) : activeSection === 'hiburan' ? (
           <FunGamesZone
-            snakesWins={progress.snakesWins}
+            ludoWins={progress.ludoWins ?? 0}
+            snakesWins={progress.snakesWins ?? 0}
             arcadeBestScore={progress.arcadeBestScore}
             memoryBestMoves={progress.memoryBestMoves}
+            onLudoWin={(bonusXp) => {
+              setProgress((prev) => ({
+                ...prev,
+                totalXp: prev.totalXp + bonusXp,
+                ludoWins: (prev.ludoWins ?? 0) + 1,
+              }));
+            }}
             onSnakesWin={(bonusXp) => {
               setProgress((prev) => ({
                 ...prev,
                 totalXp: prev.totalXp + bonusXp,
-                snakesWins: prev.snakesWins + 1,
+                snakesWins: (prev.snakesWins ?? 0) + 1,
               }));
             }}
             onArcadeFinish={(score) => {
@@ -182,13 +190,13 @@ export default function App() {
                   <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-8">
                     <div className="space-y-4">
                       <p className="text-sm font-medium text-slate-500">
-                        Kurikulum Merdeka · 8 Mata Pelajaran · 120 Misi · 4 Game Hiburan
+                        Kurikulum Merdeka · 8 Mata Pelajaran · 120 Misi · 5 Game Hiburan
                       </p>
                       <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.15] tracking-tight">
                         Belajar Kelas 4 Jadi Seru Lewat Misi & Permainan
                       </h1>
                       <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-                        70% misi belajar lengkap kelas 4 (Matematika, IPAS, Bahasa Indonesia, Pancasila, Bahasa Inggris, Basa Sunda, PJOK, Seni Budaya) dipadu 30% hiburan seru Ular Tangga Cerdas, Tangkap Bintang, Cocok Kartu Nusantara, dan Teka-Teki Ceria.
+                        70% misi belajar lengkap kelas 4 (Matematika, IPAS, Bahasa Indonesia, Pancasila, Bahasa Inggris, Basa Sunda, PJOK, Seni Budaya) dipadu 30% hiburan seru Ludo Cerdas, Ular Tangga, Tangkap Bintang, Cocok Kartu, dan Teka-Teki Ceria.
                       </p>
                     </div>
 
@@ -400,10 +408,12 @@ export default function App() {
                     Waktunya Bermain di Arena Hiburan!
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Setelah belajar, segarkan pikiran dengan 4 permainan seru: lempar dadu di papan Ular Tangga Cerdas (Lawan Bot atau Berdua), tangkap bintang di udara, cocokkan kartu ikon Nusantara, atau pecahkan teka-teki lucu.
+                    Setelah belajar, segarkan pikiran dengan 5 permainan seru: main Ludo Cerdas (1v1 Bot, 4 Pemain Bot, atau Berdua), lempar dadu di Ular Tangga, tangkap bintang di udara, cocokkan kartu ikon Nusantara, atau pecahkan teka-teki lucu.
                   </p>
                   <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono text-slate-600 tabular-nums">
-                    <span>Menang Ular Tangga: {progress.snakesWins}x</span>
+                    <span>Menang Ludo: {progress.ludoWins ?? 0}x</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Menang Ular Tangga: {progress.snakesWins ?? 0}x</span>
                     <span aria-hidden="true">·</span>
                     <span>Rekor Tangkap Bintang: {progress.arcadeBestScore} pts</span>
                     <span aria-hidden="true">·</span>
