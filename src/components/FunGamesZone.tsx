@@ -9,14 +9,18 @@ import {
   CheckCircle2,
   XCircle,
   Play,
+  Dices,
 } from 'lucide-react';
 import { soundFX } from '../utils/sound';
+import { SnakesLaddersGame } from './SnakesLaddersGame';
 
-type FunGameTab = 'tangkap' | 'memori' | 'tekateki';
+type FunGameTab = 'ulartangga' | 'tangkap' | 'memori' | 'tekateki';
 
 interface FunGamesZoneProps {
+  snakesWins: number;
   arcadeBestScore: number;
   memoryBestMoves: number;
+  onSnakesWin: (bonusXp: number) => void;
   onArcadeFinish: (score: number) => void;
   onMemoryWin: (moves: number, bonusXp: number) => void;
   onRiddleCorrect: (points: number) => void;
@@ -625,13 +629,15 @@ function RiddleFunGame({ onCorrect }: { onCorrect: (pts: number) => void }) {
 
 // ---------- Main Zona Main Container ----------
 export function FunGamesZone({
+  snakesWins,
   arcadeBestScore,
   memoryBestMoves,
+  onSnakesWin,
   onArcadeFinish,
   onMemoryWin,
   onRiddleCorrect,
 }: FunGamesZoneProps) {
-  const [tab, setTab] = useState<FunGameTab>('tangkap');
+  const [tab, setTab] = useState<FunGameTab>('ulartangga');
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -646,10 +652,25 @@ export function FunGamesZone({
         </div>
 
         <div
-          className="inline-flex items-center gap-1 p-1 bg-slate-200/75 rounded-lg self-start overflow-x-auto"
+          className="inline-flex items-center gap-1 p-1 bg-slate-200/75 rounded-lg self-start overflow-x-auto max-w-full"
           role="tablist"
           aria-label="Pilih Game Hiburan"
         >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'ulartangga'}
+            onClick={() => {
+              soundFX.click();
+              setTab('ulartangga');
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+              tab === 'ulartangga' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Dices className="w-4 h-4" aria-hidden="true" />
+            <span>Ular Tangga</span>
+          </button>
           <button
             type="button"
             role="tab"
@@ -698,6 +719,9 @@ export function FunGamesZone({
         </div>
       </div>
 
+      {tab === 'ulartangga' && (
+        <SnakesLaddersGame totalWins={snakesWins} onWin={onSnakesWin} />
+      )}
       {tab === 'tangkap' && (
         <CatchStarGame bestScore={arcadeBestScore} onFinish={onArcadeFinish} />
       )}

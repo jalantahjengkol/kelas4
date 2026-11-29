@@ -22,6 +22,7 @@ import {
 import { soundFX } from './utils/sound';
 import { TopBar } from './components/TopBar';
 import { ResilientImage } from './components/ResilientImage';
+import { SubjectCardArt } from './components/SubjectCardArt';
 import { InteractiveSimulations } from './components/InteractiveSimulations';
 import { GameArena } from './components/GameArena';
 import { ProgressBoard } from './components/ProgressBoard';
@@ -62,7 +63,13 @@ export default function App() {
     let unlockedNow: string[] = [];
 
     setProgress((prev) => {
-      const prevSub = prev.subjects[result.subjectId];
+      const prevSub = prev.subjects[result.subjectId] ?? {
+        completedMissions: 0,
+        bestScore: 0,
+        starsEarned: 0,
+        totalCorrect: 0,
+        totalAnswered: 0,
+      };
       const updated: PlayerProgress = {
         ...prev,
         totalXp: prev.totalXp + result.score,
@@ -97,7 +104,7 @@ export default function App() {
   const handleQuickPlay = () => {
     // Pick the first subject that has < 3 stars, or default to Matematika
     const nextSubject =
-      SUBJECTS.find((s) => progress.subjects[s.id].starsEarned < 3)?.id || 'matematika';
+      SUBJECTS.find((s) => (progress.subjects[s.id]?.starsEarned ?? 0) < 3)?.id || 'matematika';
     handleStartSubject(nextSubject);
   };
 
@@ -123,8 +130,16 @@ export default function App() {
           />
         ) : activeSection === 'hiburan' ? (
           <FunGamesZone
+            snakesWins={progress.snakesWins}
             arcadeBestScore={progress.arcadeBestScore}
             memoryBestMoves={progress.memoryBestMoves}
+            onSnakesWin={(bonusXp) => {
+              setProgress((prev) => ({
+                ...prev,
+                totalXp: prev.totalXp + bonusXp,
+                snakesWins: prev.snakesWins + 1,
+              }));
+            }}
             onArcadeFinish={(score) => {
               const bonusXp = Math.round(score / 2);
               setProgress((prev) => ({
@@ -167,13 +182,13 @@ export default function App() {
                   <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-8">
                     <div className="space-y-4">
                       <p className="text-sm font-medium text-slate-500">
-                        Kurikulum Merdeka · 60 Misi Belajar · 3 Game Hiburan
+                        Kurikulum Merdeka · 8 Mata Pelajaran · 120 Misi · 4 Game Hiburan
                       </p>
                       <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.15] tracking-tight">
                         Belajar Kelas 4 Jadi Seru Lewat Misi & Permainan
                       </h1>
                       <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-                        70% misi belajar Matematika, IPAS, Bahasa Indonesia, dan Pancasila dipadu 30% game hiburan Tangkap Bintang, Cocok Kartu Nusantara, dan Teka-Teki Ceria agar anak semangat setiap hari.
+                        70% misi belajar lengkap kelas 4 (Matematika, IPAS, Bahasa Indonesia, Pancasila, Bahasa Inggris, Basa Sunda, PJOK, Seni Budaya) dipadu 30% hiburan seru Ular Tangga Cerdas, Tangkap Bintang, Cocok Kartu Nusantara, dan Teka-Teki Ceria.
                       </p>
                     </div>
 
@@ -219,7 +234,7 @@ export default function App() {
                   <div className="p-5">
                     <p className="text-xs font-medium text-slate-500 mb-1">Bintang Terkumpul</p>
                     <p className="font-mono text-2xl font-bold text-amber-600 tabular-nums">
-                      {totalStars} / 12
+                      {totalStars} / 24
                     </p>
                   </div>
                   <div className="p-5">
@@ -231,7 +246,7 @@ export default function App() {
                   <div className="p-5">
                     <p className="text-xs font-medium text-slate-500 mb-1">Lencana Prestasi</p>
                     <p className="font-mono text-2xl font-bold text-blue-700 tabular-nums">
-                      {progress.unlockedBadges.length} / 6
+                      {progress.unlockedBadges.length} / 10
                     </p>
                   </div>
                 </div>
@@ -243,7 +258,7 @@ export default function App() {
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-1">
-                    4 Dunia Belajar · 60 Tantangan Interaktif (10 Soal Acak per Sesi)
+                    8 Mata Pelajaran · 120 Tantangan Interaktif (10 Soal Acak per Sesi)
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                     Pilih Misi Mata Pelajaran
@@ -311,19 +326,20 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {SUBJECTS.map((sub) => {
-                  const stats = progress.subjects[sub.id];
+                  const stats = progress.subjects[sub.id] ?? {
+                    completedMissions: 0,
+                    bestScore: 0,
+                    starsEarned: 0,
+                    totalCorrect: 0,
+                    totalAnswered: 0,
+                  };
                   return (
                     <article
                       key={sub.id}
                       className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col sm:flex-row items-stretch"
                     >
                       <div className="sm:w-48 lg:w-52 shrink-0 bg-slate-100 border-b sm:border-b-0 sm:border-r border-slate-200">
-                        <ResilientImage
-                          src={sub.imagePath}
-                          alt={`Ilustrasi mata pelajaran ${sub.title}`}
-                          fallbackTitle={sub.shortTitle}
-                          className="w-full h-44 sm:h-full object-cover"
-                        />
+                        <SubjectCardArt subject={sub} />
                       </div>
 
                       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
@@ -384,9 +400,11 @@ export default function App() {
                     Waktunya Bermain di Arena Hiburan!
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Setelah belajar, segarkan pikiran dengan 3 permainan seru: tangkap bintang dan buah di udara, cocokkan kartu ikon Nusantara, atau pecahkan teka-teki lucu bersama teman.
+                    Setelah belajar, segarkan pikiran dengan 4 permainan seru: lempar dadu di papan Ular Tangga Cerdas (Lawan Bot atau Berdua), tangkap bintang di udara, cocokkan kartu ikon Nusantara, atau pecahkan teka-teki lucu.
                   </p>
                   <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono text-slate-600 tabular-nums">
+                    <span>Menang Ular Tangga: {progress.snakesWins}x</span>
+                    <span aria-hidden="true">·</span>
                     <span>Rekor Tangkap Bintang: {progress.arcadeBestScore} pts</span>
                     <span aria-hidden="true">·</span>
                     <span>

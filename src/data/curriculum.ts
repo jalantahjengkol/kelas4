@@ -3,6 +3,7 @@ import missionMatematikaImg from '../assets/images/mission_matematika_1795920736
 import missionIpasImg from '../assets/images/mission_ipas_1795920736965.jpg';
 import missionBahasaImg from '../assets/images/mission_bahasa_1795920737599.jpg';
 import missionPancasilaImg from '../assets/images/mission_pancasila_1795920737589.jpg';
+import { EXTRA_QUESTIONS } from './curriculumExtra';
 
 export const SUBJECTS: SubjectMeta[] = [
   {
@@ -57,6 +58,54 @@ export const SUBJECTS: SubjectMeta[] = [
     accentBorderClass: 'border-red-200',
     topicsLabel: '15 Tantangan · Pancasila · Budaya',
   },
+  {
+    id: 'inggris',
+    title: 'Bahasa Inggris',
+    shortTitle: 'Bahasa Inggris',
+    gameTitle: 'English Adventure Grade 4',
+    subtitle: 'Susun kalimat bahasa Inggris, baca jam, benda di kelas, ruangan rumah, makanan, dan kosakata harian.',
+    accentHex: '#0284C7',
+    accentBgClass: 'bg-sky-600',
+    accentTextClass: 'text-sky-700',
+    accentBorderClass: 'border-sky-200',
+    topicsLabel: '15 Tantangan · Vocabulary · Sentence',
+  },
+  {
+    id: 'sunda',
+    title: 'Basa Sunda',
+    shortTitle: 'Basa Sunda',
+    gameTitle: 'Diajar Basa & Budaya Sunda',
+    subtitle: 'Undak-usuk basa lemes, susun kalimah Sunda, wilangan, ngaran sasatoan, kaulinan, jeung kadaharan khas.',
+    accentHex: '#0D9488',
+    accentBgClass: 'bg-teal-600',
+    accentTextClass: 'text-teal-700',
+    accentBorderClass: 'border-teal-200',
+    topicsLabel: '15 Tantangan · Basa Lemes · Kalimah',
+  },
+  {
+    id: 'pjok',
+    title: 'PJOK (Olahraga & Kesehatan)',
+    shortTitle: 'PJOK',
+    gameTitle: 'Arena Bugar & Sportif',
+    subtitle: 'Gerak lokomotor-manipulatif, permainan bola besar & kasti, gizi seimbang, keselamatan air, dan P3K.',
+    accentHex: '#16A34A',
+    accentBgClass: 'bg-green-600',
+    accentTextClass: 'text-green-700',
+    accentBorderClass: 'border-green-200',
+    topicsLabel: '15 Tantangan · Gerak Dasar · Gizi · P3K',
+  },
+  {
+    id: 'seni',
+    title: 'Seni Budaya (SBdP)',
+    shortTitle: 'Seni Budaya',
+    gameTitle: 'Studio Warna & Irama Nusantara',
+    subtitle: 'Warna primer-sekunder, tangga nada, alat musik ritmis, kolase, batik, pola lantai tari, dan origami.',
+    accentHex: '#7C3AED',
+    accentBgClass: 'bg-violet-600',
+    accentTextClass: 'text-violet-700',
+    accentBorderClass: 'border-violet-200',
+    topicsLabel: '15 Tantangan · Seni Rupa · Musik · Tari',
+  },
 ];
 
 export const SUBJECT_MAP: Record<SubjectId, SubjectMeta> = {
@@ -64,6 +113,10 @@ export const SUBJECT_MAP: Record<SubjectId, SubjectMeta> = {
   ipas: SUBJECTS[1],
   bahasa: SUBJECTS[2],
   pancasila: SUBJECTS[3],
+  inggris: SUBJECTS[4],
+  sunda: SUBJECTS[5],
+  pjok: SUBJECTS[6],
+  seni: SUBJECTS[7],
 };
 
 export const BADGES: BadgeDef[] = [
@@ -96,6 +149,34 @@ export const BADGES: BadgeDef[] = [
     requirementLabel: 'Minimal 2 bintang di Pancasila',
   },
   {
+    id: 'bintang_inggris',
+    title: 'English Explorer',
+    description: 'Menyelesaikan misi Bahasa Inggris dengan minimal 2 bintang.',
+    subject: 'inggris',
+    requirementLabel: 'Minimal 2 bintang di Bahasa Inggris',
+  },
+  {
+    id: 'jago_basa_sunda',
+    title: 'Pinunjul Basa Sunda',
+    description: 'Menyelesaikan misi Basa Sunda dengan minimal 2 bintang.',
+    subject: 'sunda',
+    requirementLabel: 'Minimal 2 bintang di Basa Sunda',
+  },
+  {
+    id: 'atlet_sehat',
+    title: 'Atlet Bugar Kelas 4',
+    description: 'Menyelesaikan misi PJOK dengan minimal 2 bintang.',
+    subject: 'pjok',
+    requirementLabel: 'Minimal 2 bintang di PJOK',
+  },
+  {
+    id: 'seniman_kreatif',
+    title: 'Seniman Nusantara',
+    description: 'Menyelesaikan misi Seni Budaya dengan minimal 2 bintang.',
+    subject: 'seni',
+    requirementLabel: 'Minimal 2 bintang di Seni Budaya',
+  },
+  {
     id: 'rantai_hebat',
     title: 'Kombo 5 Jawaban',
     description: 'Menjawab 5 soal berturut-turut dengan benar tanpa salah.',
@@ -103,13 +184,13 @@ export const BADGES: BadgeDef[] = [
   },
   {
     id: 'juara_kelas_4',
-    title: 'Juara Kelas 4',
-    description: 'Mengumpulkan minimal 10 bintang dari seluruh mata pelajaran.',
-    requirementLabel: 'Total 10 bintang terkumpul',
+    title: 'Juara Umum Kelas 4',
+    description: 'Mengumpulkan minimal 16 bintang dari seluruh mata pelajaran.',
+    requirementLabel: 'Total 16 bintang terkumpul',
   },
 ];
 
-export const QUESTIONS: GameQuestion[] = [
+const CORE_QUESTIONS: GameQuestion[] = [
   // ================= MATEMATIKA (15 Misi) =================
   {
     id: 'mtk-1',
@@ -885,3 +966,5 @@ export const QUESTIONS: GameQuestion[] = [
     points: 130,
   },
 ];
+
+export const QUESTIONS: GameQuestion[] = [...CORE_QUESTIONS, ...EXTRA_QUESTIONS];

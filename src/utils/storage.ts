@@ -1,7 +1,16 @@
-import { PlayerProgress, SubjectId } from '../types/game';
+import { PlayerProgress, SubjectId, SubjectStats } from '../types/game';
 import { BADGES } from '../data/curriculum';
 
-const STORAGE_KEY = 'arena_cerdas_4_progress_v1';
+const STORAGE_KEY = 'arena_cerdas_4_progress_v2';
+const LEGACY_STORAGE_KEY = 'arena_cerdas_4_progress_v1';
+
+const emptyStats = (): SubjectStats => ({
+  completedMissions: 0,
+  bestScore: 0,
+  starsEarned: 0,
+  totalCorrect: 0,
+  totalAnswered: 0,
+});
 
 export const DEFAULT_PROGRESS: PlayerProgress = {
   playerName: 'Siswa Kelas 4',
@@ -11,18 +20,23 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   unlockedBadges: [],
   arcadeBestScore: 0,
   memoryBestMoves: 0,
+  snakesWins: 0,
   subjects: {
-    matematika: { completedMissions: 0, bestScore: 0, starsEarned: 0, totalCorrect: 0, totalAnswered: 0 },
-    ipas: { completedMissions: 0, bestScore: 0, starsEarned: 0, totalCorrect: 0, totalAnswered: 0 },
-    bahasa: { completedMissions: 0, bestScore: 0, starsEarned: 0, totalCorrect: 0, totalAnswered: 0 },
-    pancasila: { completedMissions: 0, bestScore: 0, starsEarned: 0, totalCorrect: 0, totalAnswered: 0 },
+    matematika: emptyStats(),
+    ipas: emptyStats(),
+    bahasa: emptyStats(),
+    pancasila: emptyStats(),
+    inggris: emptyStats(),
+    sunda: emptyStats(),
+    pjok: emptyStats(),
+    seni: emptyStats(),
   },
 };
 
 export function loadProgress(): PlayerProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
     return {
@@ -63,21 +77,19 @@ export function evaluateNewBadges(progress: PlayerProgress): string[] {
   checkAndAdd('penjelajah_ipas', progress.subjects.ipas.starsEarned >= 2);
   checkAndAdd('perangkai_kata', progress.subjects.bahasa.starsEarned >= 2);
   checkAndAdd('penjaga_bhinneka', progress.subjects.pancasila.starsEarned >= 2);
+  checkAndAdd('bintang_inggris', progress.subjects.inggris.starsEarned >= 2);
+  checkAndAdd('jago_basa_sunda', progress.subjects.sunda.starsEarned >= 2);
+  checkAndAdd('atlet_sehat', progress.subjects.pjok.starsEarned >= 2);
+  checkAndAdd('seniman_kreatif', progress.subjects.seni.starsEarned >= 2);
   checkAndAdd('rantai_hebat', progress.bestStreak >= 5);
+  checkAndAdd('juara_kelas_4', getTotalStars(progress) >= 16);
 
-  const totalStars = (Object.keys(progress.subjects) as SubjectId[]).reduce(
-    (sum, key) => sum + progress.subjects[key].starsEarned,
-    0
-  );
-  checkAndAdd('juara_kelas_4', totalStars >= 10);
-
-  // Ensure badge IDs exist in BADGES
   return newlyUnlocked.filter((id) => BADGES.some((b) => b.id === id));
 }
 
 export function getTotalStars(progress: PlayerProgress): number {
   return (Object.keys(progress.subjects) as SubjectId[]).reduce(
-    (sum, key) => sum + progress.subjects[key].starsEarned,
+    (sum, key) => sum + (progress.subjects[key]?.starsEarned || 0),
     0
   );
 }

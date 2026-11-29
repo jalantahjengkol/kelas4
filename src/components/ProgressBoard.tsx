@@ -44,7 +44,7 @@ export function ProgressBoard({
             Papan Bintang {progress.playerName}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Total {totalStars} dari 12 bintang terkumpul · {progress.totalXp} XP · Kombo terbaik {progress.bestStreak}x
+            Total {totalStars} dari {SUBJECTS.length * 3} bintang terkumpul · {progress.totalXp} XP · Kombo terbaik {progress.bestStreak}x
           </p>
         </div>
 
@@ -84,7 +84,13 @@ export function ProgressBoard({
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {SUBJECTS.map((sub) => {
-            const stats = progress.subjects[sub.id];
+            const stats = progress.subjects[sub.id] ?? {
+              completedMissions: 0,
+              bestScore: 0,
+              starsEarned: 0,
+              totalCorrect: 0,
+              totalAnswered: 0,
+            };
             const accuracy =
               stats.totalAnswered > 0
                 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100)

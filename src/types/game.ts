@@ -1,4 +1,12 @@
-export type SubjectId = 'matematika' | 'ipas' | 'bahasa' | 'pancasila';
+export type SubjectId =
+  | 'matematika'
+  | 'ipas'
+  | 'bahasa'
+  | 'pancasila'
+  | 'inggris'
+  | 'sunda'
+  | 'pjok'
+  | 'seni';
 
 export type GameMode = 'santai' | 'tantangan';
 
@@ -33,21 +41,17 @@ export interface FractionBuilderQuestion extends BaseQuestion {
   targetNumerator: number;
   targetDenominator: number;
   shape: 'circle' | 'bar';
-  /** Optional hint text showing equivalence or context */
   contextLabel?: string;
 }
 
 export interface WordOrderQuestion extends BaseQuestion {
   type: 'word_order';
-  /** Scrambled or canonical words; UI shuffles deterministically/randomly */
   correctWords: string[];
-  /** Optional role tags matching each word in correct order */
   structureLabel?: string;
 }
 
 export interface SequenceOrderQuestion extends BaseQuestion {
   type: 'sequence_order';
-  /** Items in the exact right order from step 1 to step N */
   correctSequence: string[];
 }
 
@@ -63,7 +67,7 @@ export interface SubjectMeta {
   shortTitle: string;
   gameTitle: string;
   subtitle: string;
-  imagePath: string;
+  imagePath?: string;
   accentHex: string;
   accentBgClass: string;
   accentTextClass: string;
@@ -95,5 +99,6 @@ export interface PlayerProgress {
   unlockedBadges: string[];
   arcadeBestScore: number;
   memoryBestMoves: number;
+  snakesWins: number;
   subjects: Record<SubjectId, SubjectStats>;
 }
