@@ -8,6 +8,7 @@ import {
   Clock,
   Sparkles,
   ArrowRight,
+  Gamepad2,
 } from 'lucide-react';
 import { SUBJECTS } from './data/curriculum';
 import { GameMode, NavSection, PlayerProgress, SubjectId } from './types/game';
@@ -24,6 +25,7 @@ import { ResilientImage } from './components/ResilientImage';
 import { InteractiveSimulations } from './components/InteractiveSimulations';
 import { GameArena } from './components/GameArena';
 import { ProgressBoard } from './components/ProgressBoard';
+import { FunGamesZone } from './components/FunGamesZone';
 import heroBelajarImg from './assets/images/hero_belajar_nusantara_1795920736568.jpg';
 
 export default function App() {
@@ -119,6 +121,33 @@ export default function App() {
             onExit={() => setActiveSubject(null)}
             onCompleteMission={handleCompleteMission}
           />
+        ) : activeSection === 'hiburan' ? (
+          <FunGamesZone
+            arcadeBestScore={progress.arcadeBestScore}
+            memoryBestMoves={progress.memoryBestMoves}
+            onArcadeFinish={(score) => {
+              const bonusXp = Math.round(score / 2);
+              setProgress((prev) => ({
+                ...prev,
+                totalXp: prev.totalXp + bonusXp,
+                arcadeBestScore: Math.max(prev.arcadeBestScore, score),
+              }));
+            }}
+            onMemoryWin={(moves, bonusXp) => {
+              setProgress((prev) => ({
+                ...prev,
+                totalXp: prev.totalXp + bonusXp,
+                memoryBestMoves:
+                  prev.memoryBestMoves === 0 ? moves : Math.min(prev.memoryBestMoves, moves),
+              }));
+            }}
+            onRiddleCorrect={(pts) => {
+              setProgress((prev) => ({
+                ...prev,
+                totalXp: prev.totalXp + pts,
+              }));
+            }}
+          />
         ) : activeSection === 'simulasi' ? (
           <InteractiveSimulations />
         ) : activeSection === 'prestasi' ? (
@@ -138,13 +167,13 @@ export default function App() {
                   <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-8">
                     <div className="space-y-4">
                       <p className="text-sm font-medium text-slate-500">
-                        Kurikulum Merdeka · Kelas 4 SD · 4 Mata Pelajaran
+                        Kurikulum Merdeka · 60 Misi Belajar · 3 Game Hiburan
                       </p>
                       <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.15] tracking-tight">
-                        Belajar Kelas 4 Jadi Seru Lewat Misi Interaktif
+                        Belajar Kelas 4 Jadi Seru Lewat Misi & Permainan
                       </h1>
                       <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-                        Susun potongan pizza pecahan, rangkai rantai makanan, bangun kalimat SPOK, dan jelajahi budaya Nusantara sambil mengumpulkan bintang prestasi.
+                        70% misi belajar Matematika, IPAS, Bahasa Indonesia, dan Pancasila dipadu 30% game hiburan Tangkap Bintang, Cocok Kartu Nusantara, dan Teka-Teki Ceria agar anak semangat setiap hari.
                       </p>
                     </div>
 
@@ -155,15 +184,15 @@ export default function App() {
                         className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                       >
                         <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                        <span>Mulai Misi Sekarang</span>
+                        <span>Mulai Misi Belajar</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleNavigate('simulasi')}
+                        onClick={() => handleNavigate('hiburan')}
                         className="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
                       >
-                        <FlaskConical className="w-4 h-4" aria-hidden="true" />
-                        <span>Buka Simulasi Lab</span>
+                        <Gamepad2 className="w-4 h-4" aria-hidden="true" />
+                        <span>Main di Zona Hiburan</span>
                       </button>
                     </div>
                   </div>
@@ -214,7 +243,7 @@ export default function App() {
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-1">
-                    4 Dunia Belajar · 32 Tantangan Interaktif
+                    4 Dunia Belajar · 60 Tantangan Interaktif (10 Soal Acak per Sesi)
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                     Pilih Misi Mata Pelajaran
@@ -343,13 +372,56 @@ export default function App() {
                 })}
               </div>
             </section>
+
+            {/* Zona Main Hiburan Showcase (30% Fun Games Balance) */}
+            <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-10">
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <p className="text-sm font-medium text-slate-500">
+                    Zona Main · 30% Hiburan Ceria & Bonus XP
+                  </p>
+                  <h2 className="font-display text-2xl font-bold text-slate-900">
+                    Waktunya Bermain di Arena Hiburan!
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Setelah belajar, segarkan pikiran dengan 3 permainan seru: tangkap bintang dan buah di udara, cocokkan kartu ikon Nusantara, atau pecahkan teka-teki lucu bersama teman.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono text-slate-600 tabular-nums">
+                    <span>Rekor Tangkap Bintang: {progress.arcadeBestScore} pts</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      Rekor Cocok Kartu: {progress.memoryBestMoves > 0 ? `${progress.memoryBestMoves} langkah` : 'Belum dimainkan'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('hiburan')}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors whitespace-nowrap"
+                  >
+                    <Gamepad2 className="w-4 h-4" aria-hidden="true" />
+                    <span>Buka Zona Main</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('simulasi')}
+                    className="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
+                  >
+                    <FlaskConical className="w-4 h-4" aria-hidden="true" />
+                    <span>Simulasi Lab</span>
+                  </button>
+                </div>
+              </div>
+            </section>
           </>
         )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>Arena Cerdas 4 · Pendamping Belajar Interaktif Siswa Kelas 4 SD</p>
+          <p>Arena Cerdas 4 · SDN 4 PUTRAJAWA · Pendamping Belajar & Bermain Kelas 4 SD</p>
           <div className="flex items-center gap-5">
             <button
               type="button"
@@ -357,6 +429,13 @@ export default function App() {
               className="hover:text-slate-900 transition-colors"
             >
               Semua Misi
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('hiburan')}
+              className="hover:text-slate-900 transition-colors"
+            >
+              Zona Main
             </button>
             <button
               type="button"

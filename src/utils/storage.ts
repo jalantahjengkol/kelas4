@@ -9,6 +9,8 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   bestStreak: 0,
   soundEnabled: true,
   unlockedBadges: [],
+  arcadeBestScore: 0,
+  memoryBestMoves: 0,
   subjects: {
     matematika: { completedMissions: 0, bestScore: 0, starsEarned: 0, totalCorrect: 0, totalAnswered: 0 },
     ipas: { completedMissions: 0, bestScore: 0, starsEarned: 0, totalCorrect: 0, totalAnswered: 0 },

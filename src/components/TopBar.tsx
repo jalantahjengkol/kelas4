@@ -9,6 +9,7 @@ interface TopBarProps {
 const NAV_ITEMS: { id: NavSection; label: string }[] = [
   { id: 'beranda', label: 'Beranda' },
   { id: 'misi', label: 'Pilih Misi' },
+  { id: 'hiburan', label: 'Zona Main' },
   { id: 'simulasi', label: 'Simulasi Lab' },
   { id: 'prestasi', label: 'Papan Bintang' },
 ];
@@ -16,18 +17,23 @@ const NAV_ITEMS: { id: NavSection; label: string }[] = [
 export function TopBar({ activeSection, onNavigate, onQuickPlay }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line brand wordmark */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-[70px] py-2 flex items-center justify-between gap-8">
+        {/* Zone 1: Balanced title lockup */}
         <button
           type="button"
           onClick={() => onNavigate('beranda')}
-          className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+          className="flex flex-col items-start text-left shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
         >
-          Arena Cerdas 4
+          <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
+            Arena Cerdas 4
+          </span>
+          <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-blue-700 leading-tight whitespace-nowrap">
+            SDN 4 PUTRAJAWA
+          </span>
         </button>
 
-        {/* Zone 2: 4 clean single-line text nav links */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Navigasi Utama">
+        {/* Zone 2: 5 clean single-line text nav links */}
+        <nav className="hidden lg:flex items-center gap-6" aria-label="Navigasi Utama">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -65,9 +71,9 @@ export function TopBar({ activeSection, onNavigate, onQuickPlay }: TopBarProps) 
         </div>
       </div>
 
-      {/* Compact single-row mobile nav bar */}
+      {/* Compact single-row mobile/tablet nav bar */}
       <nav
-        className="md:hidden border-t border-slate-100 px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto"
+        className="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto"
         aria-label="Navigasi Mobile"
       >
         {NAV_ITEMS.map((item) => {

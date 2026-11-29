@@ -64,7 +64,7 @@ export function GameArena({
   const [runSeed, setRunSeed] = useState(0);
   const missionQuestions = useMemo(() => {
     const filtered = QUESTIONS.filter((q) => q.subject === subjectId);
-    return shuffleArray(filtered);
+    return shuffleArray(filtered).slice(0, 10);
   }, [subjectId, runSeed]);
 
   const [gameState, setGameState] = useState<GameState>('PLAYING');

@@ -4,7 +4,7 @@ export type GameMode = 'santai' | 'tantangan';
 
 export type GameState = 'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY' | 'GAME_OVER';
 
-export type NavSection = 'beranda' | 'misi' | 'simulasi' | 'prestasi';
+export type NavSection = 'beranda' | 'misi' | 'hiburan' | 'simulasi' | 'prestasi';
 
 export type QuestionType =
   | 'multiple_choice'
@@ -93,5 +93,7 @@ export interface PlayerProgress {
   bestStreak: number;
   soundEnabled: boolean;
   unlockedBadges: string[];
+  arcadeBestScore: number;
+  memoryBestMoves: number;
   subjects: Record<SubjectId, SubjectStats>;
 }
