@@ -51,16 +51,8 @@ jobs:
       - name: Setup persistent Android signing keystore
         run: |
           mkdir -p ~/.android
-          rm -f ~/.android/debug.keystore
-          keytool -importkeystore \
-            -srckeystore .github/debug.keystore \
-            -srcstoretype PKCS12 \
-            -srcstorepass android \
-            -destkeystore ~/.android/debug.keystore \
-            -deststoretype PKCS12 \
-            -deststorepass android \
-            -alias androiddebugkey \
-            -destkeypass android
+          cp .github/debug.keystore ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
 
       - name: Build Debug APK
         run: |
