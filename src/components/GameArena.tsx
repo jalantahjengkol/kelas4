@@ -10,6 +10,10 @@ import {
   Clock,
   Award,
   ArrowRight,
+  BookOpen,
+  AudioLines,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   FractionBuilderQuestion,
@@ -22,12 +26,15 @@ import {
   WordOrderQuestion,
 } from '../types/game';
 import { BADGES, QUESTIONS, SUBJECT_MAP } from '../data/curriculum';
+import { SUBJECT_SUMMARIES } from '../data/curriculumSummaries';
 import { soundFX } from '../utils/sound';
+import { isSpeechSupported, speakText, stopSpeech } from '../utils/speech';
 
 interface GameArenaProps {
   subjectId: SubjectId;
   mode: GameMode;
   soundEnabled: boolean;
+  missedQuestionIds: string[];
   onToggleSound: () => void;
   onExit: () => void;
   onCompleteMission: (result: {
@@ -37,6 +44,8 @@ interface GameArenaProps {
     totalCount: number;
     maxStreakInRun: number;
     starsEarned: number;
+    correctQuestionIds: string[];
+    wrongQuestionIds: string[];
   }) => string[];
 }
 
@@ -55,17 +64,35 @@ export function GameArena({
   subjectId,
   mode,
   soundEnabled,
+  missedQuestionIds,
   onToggleSound,
   onExit,
   onCompleteMission,
 }: GameArenaProps) {
   const subjectMeta = SUBJECT_MAP[subjectId];
+  const summary = SUBJECT_SUMMARIES[subjectId];
+  const speechAvailable = isSpeechSupported();
 
   const [runSeed, setRunSeed] = useState(0);
+  const [reviewOnly, setReviewOnly] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const subjectMissedQuestions = useMemo(
+    () =>
+      QUESTIONS.filter(
+        (q) => q.subject === subjectId && missedQuestionIds.includes(q.id)
+      ),
+    [subjectId, missedQuestionIds]
+  );
+
   const missionQuestions = useMemo(() => {
+    if (reviewOnly && subjectMissedQuestions.length > 0) {
+      return shuffleArray(subjectMissedQuestions).slice(0, 10);
+    }
     const filtered = QUESTIONS.filter((q) => q.subject === subjectId);
     return shuffleArray(filtered).slice(0, 10);
-  }, [subjectId, runSeed]);
+  }, [subjectId, runSeed, reviewOnly, subjectMissedQuestions]);
 
   const [gameState, setGameState] = useState<GameState>('PLAYING');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -73,6 +100,8 @@ export function GameArena({
   const [streak, setStreak] = useState(0);
   const [maxStreakInRun, setMaxStreakInRun] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const [correctIdsInRun, setCorrectIdsInRun] = useState<string[]>([]);
+  const [wrongIdsInRun, setWrongIdsInRun] = useState<string[]>([]);
   const [newlyUnlockedBadges, setNewlyUnlockedBadges] = useState<string[]>([]);
 
   // Per-question interaction states
@@ -89,8 +118,12 @@ export function GameArena({
 
   const currentQuestion: GameQuestion | undefined = missionQuestions[currentIndex];
 
+  useEffect(() => () => stopSpeech(), []);
+
   // Initialize interactive state whenever currentQuestion changes
   useEffect(() => {
+    stopSpeech();
+    setIsSpeaking(false);
     if (!currentQuestion) return;
     setHasSubmitted(false);
     setIsCorrectAnswer(false);
@@ -140,6 +173,11 @@ export function GameArena({
     setHasSubmitted(true);
     setIsCorrectAnswer(false);
     setStreak(0);
+    if (currentQuestion) {
+      setWrongIdsInRun((prev) =>
+        prev.includes(currentQuestion.id) ? prev : [...prev, currentQuestion.id]
+      );
+    }
   };
 
   const evaluateOutcome = (correct: boolean, basePoints: number) => {
@@ -148,6 +186,11 @@ export function GameArena({
 
     if (correct) {
       soundFX.correct();
+      if (currentQuestion) {
+        setCorrectIdsInRun((prev) =>
+          prev.includes(currentQuestion.id) ? prev : [...prev, currentQuestion.id]
+        );
+      }
       const nextStreak = streak + 1;
       setStreak(nextStreak);
       setMaxStreakInRun((prev) => Math.max(prev, nextStreak));
@@ -157,6 +200,11 @@ export function GameArena({
       setScore((prev) => prev + basePoints + streakBonus + modeBonus);
     } else {
       soundFX.wrong();
+      if (currentQuestion) {
+        setWrongIdsInRun((prev) =>
+          prev.includes(currentQuestion.id) ? prev : [...prev, currentQuestion.id]
+        );
+      }
       setStreak(0);
     }
   };
@@ -188,6 +236,8 @@ export function GameArena({
   };
 
   const handleNext = () => {
+    stopSpeech();
+    setIsSpeaking(false);
     soundFX.click();
     if (currentIndex + 1 < missionQuestions.length) {
       setCurrentIndex((prev) => prev + 1);
@@ -203,14 +253,19 @@ export function GameArena({
         totalCount,
         maxStreakInRun,
         starsEarned: stars,
+        correctQuestionIds: correctIdsInRun,
+        wrongQuestionIds: wrongIdsInRun,
       });
       setNewlyUnlockedBadges(unlocked);
       setGameState('GAME_OVER');
     }
   };
 
-  const handleRestart = () => {
+  const handleRestart = (useReview = false) => {
+    stopSpeech();
+    setIsSpeaking(false);
     soundFX.click();
+    setReviewOnly(useReview);
     setRunSeed((s) => s + 1);
     setGameState('PLAYING');
     setCurrentIndex(0);
@@ -218,7 +273,21 @@ export function GameArena({
     setStreak(0);
     setMaxStreakInRun(0);
     setCorrectCount(0);
+    setCorrectIdsInRun([]);
+    setWrongIdsInRun([]);
     setNewlyUnlockedBadges([]);
+  };
+
+  const handleToggleReadAloud = () => {
+    if (!currentQuestion) return;
+    if (isSpeaking) {
+      stopSpeech();
+      setIsSpeaking(false);
+      return;
+    }
+    const lang = subjectId === 'inggris' ? 'en-US' : 'id-ID';
+    setIsSpeaking(true);
+    speakText(currentQuestion.prompt, lang, () => setIsSpeaking(false));
   };
 
   // Keyboard shortcut support for multiple choice (1-4) and Enter to advance
@@ -311,15 +380,26 @@ export function GameArena({
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
-              onClick={handleRestart}
+              onClick={() => handleRestart(false)}
               className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               <span>Main Lagi</span>
             </button>
+            {subjectMissedQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => handleRestart(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-lg transition-colors whitespace-nowrap"
+              >
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                <span>Latih Soal Salah ({subjectMissedQuestions.length})</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
+                stopSpeech();
                 soundFX.click();
                 onExit();
               }}
@@ -395,19 +475,97 @@ export function GameArena({
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-6">
-        <div
-          className="h-full bg-blue-600 transition-all duration-200"
-          style={{ width: `${progressPercent}%` }}
-        />
+      {/* Progress Bar & Quick Tools (Rangkuman + Latih Soal Salah) */}
+      <div className="space-y-3 mb-5">
+        <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-blue-600 transition-all duration-200"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                soundFX.click();
+                setShowSummary((s) => !s);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
+              <span>Rangkuman Materi</span>
+              {showSummary ? (
+                <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+
+            {subjectMissedQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => handleRestart(!reviewOnly)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+                  reviewOnly
+                    ? 'bg-amber-600 border-amber-700 text-white'
+                    : 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                }`}
+              >
+                <span>
+                  {reviewOnly
+                    ? 'Mode Latih Soal Salah (Aktif)'
+                    : `Latih Soal Salah (${subjectMissedQuestions.length})`}
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showSummary && summary && (
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <h3 className="font-display text-base font-bold text-slate-900">
+              {summary.title}
+            </h3>
+            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-5">
+              {summary.keyPoints.map((pt, i) => (
+                <li key={i}>{pt}</li>
+              ))}
+            </ul>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              {summary.quickExamples.map((ex, i) => (
+                <div key={i} className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                  <span className="font-semibold text-slate-900">{ex.label}: </span>
+                  <span className="text-slate-700">{ex.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Active Play Card */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-3">
           <span>{subjectMeta.title} · {currentQuestion.topic}</span>
-          <span className="font-mono tabular-nums">+{currentQuestion.points} poin</span>
+          <div className="flex items-center gap-3">
+            {speechAvailable && (
+              <button
+                type="button"
+                onClick={handleToggleReadAloud}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-semibold transition-colors ${
+                  isSpeaking
+                    ? 'bg-blue-600 border-blue-700 text-white'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <AudioLines className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isSpeaking ? 'Hentikan Suara' : 'Bacakan Soal'}</span>
+              </button>
+            )}
+            <span className="font-mono tabular-nums">+{currentQuestion.points} poin</span>
+          </div>
         </div>
 
         <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug mb-6">

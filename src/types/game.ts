@@ -91,15 +91,30 @@ export interface SubjectStats {
   totalAnswered: number;
 }
 
+export interface DailyQuestProgress {
+  date: string; // YYYY-MM-DD
+  missionsToday: number;
+  gamesToday: number;
+  maxStreakToday: number;
+  claimedIds: string[];
+}
+
 export interface PlayerProgress {
   playerName: string;
   totalXp: number;
+  coins: number;
+  avatarId: string;
+  unlockedAvatars: string[];
   bestStreak: number;
   soundEnabled: boolean;
   unlockedBadges: string[];
+  missedQuestionIds: string[];
   arcadeBestScore: number;
   memoryBestMoves: number;
   snakesWins: number;
   ludoWins: number;
+  tugWins: number;
+  wordScrambleWins: number;
+  dailyQuest: DailyQuestProgress;
   subjects: Record<SubjectId, SubjectStats>;
 }

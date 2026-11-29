@@ -1,8 +1,40 @@
-import { PlayerProgress, SubjectId, SubjectStats } from '../types/game';
+import { DailyQuestProgress, PlayerProgress, SubjectId, SubjectStats } from '../types/game';
 import { BADGES } from '../data/curriculum';
 
 const STORAGE_KEY = 'arena_cerdas_4_progress_v2';
 const LEGACY_STORAGE_KEY = 'arena_cerdas_4_progress_v1';
+
+export function getTodayDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function createEmptyDailyQuest(date = getTodayDateKey()): DailyQuestProgress {
+  return {
+    date,
+    missionsToday: 0,
+    gamesToday: 0,
+    maxStreakToday: 0,
+    claimedIds: [],
+  };
+}
+
+export function normalizeDailyQuest(dq?: Partial<DailyQuestProgress>): DailyQuestProgress {
+  const today = getTodayDateKey();
+  if (!dq || dq.date !== today) {
+    return createEmptyDailyQuest(today);
+  }
+  return {
+    date: today,
+    missionsToday: dq.missionsToday ?? 0,
+    gamesToday: dq.gamesToday ?? 0,
+    maxStreakToday: dq.maxStreakToday ?? 0,
+    claimedIds: Array.isArray(dq.claimedIds) ? dq.claimedIds : [],
+  };
+}
 
 const emptyStats = (): SubjectStats => ({
   completedMissions: 0,
@@ -15,13 +47,20 @@ const emptyStats = (): SubjectStats => ({
 export const DEFAULT_PROGRESS: PlayerProgress = {
   playerName: 'Siswa Kelas 4',
   totalXp: 0,
+  coins: 20,
+  avatarId: 'garuda_muda',
+  unlockedAvatars: ['garuda_muda'],
   bestStreak: 0,
   soundEnabled: true,
   unlockedBadges: [],
+  missedQuestionIds: [],
   arcadeBestScore: 0,
   memoryBestMoves: 0,
   snakesWins: 0,
   ludoWins: 0,
+  tugWins: 0,
+  wordScrambleWins: 0,
+  dailyQuest: createEmptyDailyQuest(),
   subjects: {
     matematika: emptyStats(),
     ipas: emptyStats(),
@@ -43,6 +82,13 @@ export function loadProgress(): PlayerProgress {
     return {
       ...DEFAULT_PROGRESS,
       ...parsed,
+      coins: typeof parsed.coins === 'number' ? parsed.coins : DEFAULT_PROGRESS.coins,
+      avatarId: parsed.avatarId || DEFAULT_PROGRESS.avatarId,
+      unlockedAvatars: Array.isArray(parsed.unlockedAvatars) && parsed.unlockedAvatars.length > 0
+        ? parsed.unlockedAvatars
+        : DEFAULT_PROGRESS.unlockedAvatars,
+      missedQuestionIds: Array.isArray(parsed.missedQuestionIds) ? parsed.missedQuestionIds : [],
+      dailyQuest: normalizeDailyQuest(parsed.dailyQuest),
       subjects: {
         ...DEFAULT_PROGRESS.subjects,
         ...(parsed.subjects || {}),

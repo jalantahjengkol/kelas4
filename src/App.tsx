@@ -9,18 +9,23 @@ import {
   Sparkles,
   ArrowRight,
   Gamepad2,
+  Coins,
+  RefreshCw,
 } from 'lucide-react';
-import { SUBJECTS } from './data/curriculum';
+import { QUESTIONS, SUBJECTS } from './data/curriculum';
+import { DAILY_QUESTS } from './data/curriculumSummaries';
 import { GameMode, NavSection, PlayerProgress, SubjectId } from './types/game';
 import {
   DEFAULT_PROGRESS,
   evaluateNewBadges,
   getTotalStars,
   loadProgress,
+  normalizeDailyQuest,
   saveProgress,
 } from './utils/storage';
 import { soundFX } from './utils/sound';
 import { TopBar } from './components/TopBar';
+import { UpdateNotice } from './components/UpdateNotice';
 import { ResilientImage } from './components/ResilientImage';
 import { SubjectCardArt } from './components/SubjectCardArt';
 import { InteractiveSimulations } from './components/InteractiveSimulations';
@@ -34,6 +39,8 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('beranda');
   const [selectedMode, setSelectedMode] = useState<GameMode>('santai');
   const [activeSubject, setActiveSubject] = useState<SubjectId | null>(null);
+  const [manualUpdateTick, setManualUpdateTick] = useState(0);
+  const [updateStatusMsg, setUpdateStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
     soundFX.setEnabled(progress.soundEnabled);
@@ -59,6 +66,8 @@ export default function App() {
     totalCount: number;
     maxStreakInRun: number;
     starsEarned: number;
+    correctQuestionIds: string[];
+    wrongQuestionIds: string[];
   }): string[] => {
     let unlockedNow: string[] = [];
 
@@ -70,10 +79,25 @@ export default function App() {
         totalCorrect: 0,
         totalAnswered: 0,
       };
+      const dq = normalizeDailyQuest(prev.dailyQuest);
+      const earnedCoins = 10 + result.starsEarned * 10;
+
+      // Update missed question bank: remove answered correctly, add newly wrong
+      const missedSet = new Set(prev.missedQuestionIds ?? []);
+      result.correctQuestionIds.forEach((id) => missedSet.delete(id));
+      result.wrongQuestionIds.forEach((id) => missedSet.add(id));
+
       const updated: PlayerProgress = {
         ...prev,
         totalXp: prev.totalXp + result.score,
+        coins: (prev.coins ?? 0) + earnedCoins,
         bestStreak: Math.max(prev.bestStreak, result.maxStreakInRun),
+        missedQuestionIds: Array.from(missedSet),
+        dailyQuest: {
+          ...dq,
+          missionsToday: dq.missionsToday + 1,
+          maxStreakToday: Math.max(dq.maxStreakToday, result.maxStreakInRun),
+        },
         subjects: {
           ...prev.subjects,
           [result.subjectId]: {
@@ -118,12 +142,18 @@ export default function App() {
         onQuickPlay={handleQuickPlay}
       />
 
+      <UpdateNotice
+        manualCheckTick={manualUpdateTick}
+        onStatusMessage={(msg) => setUpdateStatusMsg(msg)}
+      />
+
       <main className="flex-1">
         {activeSubject ? (
           <GameArena
             subjectId={activeSubject}
             mode={selectedMode}
             soundEnabled={progress.soundEnabled}
+            missedQuestionIds={progress.missedQuestionIds ?? []}
             onToggleSound={handleToggleSound}
             onExit={() => setActiveSubject(null)}
             onCompleteMission={handleCompleteMission}
@@ -132,43 +162,94 @@ export default function App() {
           <FunGamesZone
             ludoWins={progress.ludoWins ?? 0}
             snakesWins={progress.snakesWins ?? 0}
+            tugWins={progress.tugWins ?? 0}
+            wordScrambleWins={progress.wordScrambleWins ?? 0}
             arcadeBestScore={progress.arcadeBestScore}
             memoryBestMoves={progress.memoryBestMoves}
             onLudoWin={(bonusXp) => {
-              setProgress((prev) => ({
-                ...prev,
-                totalXp: prev.totalXp + bonusXp,
-                ludoWins: (prev.ludoWins ?? 0) + 1,
-              }));
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + bonusXp,
+                  coins: (prev.coins ?? 0) + 25,
+                  ludoWins: (prev.ludoWins ?? 0) + 1,
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
             }}
             onSnakesWin={(bonusXp) => {
-              setProgress((prev) => ({
-                ...prev,
-                totalXp: prev.totalXp + bonusXp,
-                snakesWins: (prev.snakesWins ?? 0) + 1,
-              }));
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + bonusXp,
+                  coins: (prev.coins ?? 0) + 20,
+                  snakesWins: (prev.snakesWins ?? 0) + 1,
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
+            }}
+            onTugWin={(bonusXp) => {
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + bonusXp,
+                  coins: (prev.coins ?? 0) + 20,
+                  tugWins: (prev.tugWins ?? 0) + 1,
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
+            }}
+            onWordScrambleSolve={(bonusXp) => {
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + bonusXp,
+                  coins: (prev.coins ?? 0) + 10,
+                  wordScrambleWins: (prev.wordScrambleWins ?? 0) + 1,
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
             }}
             onArcadeFinish={(score) => {
               const bonusXp = Math.round(score / 2);
-              setProgress((prev) => ({
-                ...prev,
-                totalXp: prev.totalXp + bonusXp,
-                arcadeBestScore: Math.max(prev.arcadeBestScore, score),
-              }));
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + bonusXp,
+                  coins: (prev.coins ?? 0) + 10,
+                  arcadeBestScore: Math.max(prev.arcadeBestScore, score),
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
             }}
             onMemoryWin={(moves, bonusXp) => {
-              setProgress((prev) => ({
-                ...prev,
-                totalXp: prev.totalXp + bonusXp,
-                memoryBestMoves:
-                  prev.memoryBestMoves === 0 ? moves : Math.min(prev.memoryBestMoves, moves),
-              }));
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + bonusXp,
+                  coins: (prev.coins ?? 0) + 15,
+                  memoryBestMoves:
+                    prev.memoryBestMoves === 0 ? moves : Math.min(prev.memoryBestMoves, moves),
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
             }}
             onRiddleCorrect={(pts) => {
-              setProgress((prev) => ({
-                ...prev,
-                totalXp: prev.totalXp + pts,
-              }));
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                return {
+                  ...prev,
+                  totalXp: prev.totalXp + pts,
+                  coins: (prev.coins ?? 0) + 8,
+                  dailyQuest: { ...dq, gamesToday: dq.gamesToday + 1 },
+                };
+              });
             }}
           />
         ) : activeSection === 'simulasi' ? (
@@ -179,6 +260,36 @@ export default function App() {
             onUpdateName={(name) => setProgress((prev) => ({ ...prev, playerName: name }))}
             onResetProgress={() => setProgress(DEFAULT_PROGRESS)}
             onStartSubject={handleStartSubject}
+            onSelectAvatar={(avatarId) =>
+              setProgress((prev) => ({ ...prev, avatarId }))
+            }
+            onUnlockAvatar={(avatarId, cost) =>
+              setProgress((prev) => {
+                if ((prev.coins ?? 0) < cost) return prev;
+                const unlocked = prev.unlockedAvatars ?? ['garuda_muda'];
+                return {
+                  ...prev,
+                  coins: (prev.coins ?? 0) - cost,
+                  avatarId,
+                  unlockedAvatars: unlocked.includes(avatarId) ? unlocked : [...unlocked, avatarId],
+                };
+              })
+            }
+            onClaimDailyQuest={(questId, rewardCoins, rewardXp) =>
+              setProgress((prev) => {
+                const dq = normalizeDailyQuest(prev.dailyQuest);
+                if (dq.claimedIds.includes(questId)) return prev;
+                return {
+                  ...prev,
+                  coins: (prev.coins ?? 0) + rewardCoins,
+                  totalXp: prev.totalXp + rewardXp,
+                  dailyQuest: {
+                    ...dq,
+                    claimedIds: [...dq.claimedIds, questId],
+                  },
+                };
+              })
+            }
           />
         ) : (
           <>
@@ -190,13 +301,13 @@ export default function App() {
                   <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-8">
                     <div className="space-y-4">
                       <p className="text-sm font-medium text-slate-500">
-                        Kurikulum Merdeka · 8 Mata Pelajaran · 120 Misi · 5 Game Hiburan
+                        Kurikulum Merdeka · 8 Mata Pelajaran · 120 Misi · 7 Game Hiburan
                       </p>
                       <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.15] tracking-tight">
                         Belajar Kelas 4 Jadi Seru Lewat Misi & Permainan
                       </h1>
                       <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-                        70% misi belajar lengkap kelas 4 (Matematika, IPAS, Bahasa Indonesia, Pancasila, Bahasa Inggris, Basa Sunda, PJOK, Seni Budaya) dipadu 30% hiburan seru Ludo Cerdas, Ular Tangga, Tangkap Bintang, Cocok Kartu, dan Teka-Teki Ceria.
+                        Dilengkapi Rangkuman Materi, Suara Pembaca Soal, Misi Harian, Rapor Mini, serta 7 game seru termasuk Ludo Cerdas, Ular Tangga, Tarik Tambang Matematika, dan Susun Kata.
                       </p>
                     </div>
 
@@ -246,9 +357,9 @@ export default function App() {
                     </p>
                   </div>
                   <div className="p-5">
-                    <p className="text-xs font-medium text-slate-500 mb-1">Kombo Terbaik</p>
+                    <p className="text-xs font-medium text-slate-500 mb-1">Koin Cerdas</p>
                     <p className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
-                      {progress.bestStreak}x
+                      {progress.coins ?? 0} Koin
                     </p>
                   </div>
                   <div className="p-5">
@@ -258,6 +369,35 @@ export default function App() {
                     </p>
                   </div>
                 </div>
+
+                {/* Compact Daily Quest Quick Bar */}
+                {(() => {
+                  const dq = normalizeDailyQuest(progress.dailyQuest);
+                  const doneCount =
+                    (dq.missionsToday >= 1 ? 1 : 0) +
+                    (dq.gamesToday >= 1 ? 1 : 0) +
+                    (dq.maxStreakToday >= 3 ? 1 : 0);
+                  return (
+                    <div className="mt-4 bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 text-sm">
+                        <Coins className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                        <span className="font-semibold text-slate-900">
+                          Misi Harian: {doneCount}/{DAILY_QUESTS.length} selesai
+                        </span>
+                        <span className="text-slate-500 hidden sm:inline">
+                          · Selesaikan misi & game untuk kumpulkan Koin Cerdas
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate('prestasi')}
+                        className="text-xs font-semibold text-blue-700 hover:underline whitespace-nowrap"
+                      >
+                        Lihat Misi, Avatar & Rapor Mini
+                      </button>
+                    </div>
+                  );
+                })()}
               </section>
             )}
 
@@ -341,6 +481,12 @@ export default function App() {
                     totalCorrect: 0,
                     totalAnswered: 0,
                   };
+                  const missedCount = QUESTIONS.filter(
+                    (q) =>
+                      q.subject === sub.id &&
+                      (progress.missedQuestionIds ?? []).includes(q.id)
+                  ).length;
+
                   return (
                     <article
                       key={sub.id}
@@ -354,6 +500,7 @@ export default function App() {
                         <div className="space-y-2">
                           <div className="text-xs font-medium text-slate-500">
                             {sub.shortTitle} · {sub.topicsLabel}
+                            {missedCount > 0 ? ` · ${missedCount} soal perlu diulang` : ''}
                           </div>
                           <h3 className="font-display text-xl font-bold text-slate-900">
                             {sub.gameTitle}
@@ -408,18 +555,16 @@ export default function App() {
                     Waktunya Bermain di Arena Hiburan!
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Setelah belajar, segarkan pikiran dengan 5 permainan seru: main Ludo Cerdas (1v1 Bot, 4 Pemain Bot, atau Berdua), lempar dadu di Ular Tangga, tangkap bintang di udara, cocokkan kartu ikon Nusantara, atau pecahkan teka-teki lucu.
+                    Segarkan pikiran dengan 7 permainan seru: Ludo Cerdas (1v1, 4 Pemain Bot, Berdua), Ular Tangga, Tarik Tambang Hitung Cepat, Susun Kata, Tangkap Bintang, Cocok Kartu, dan Teka-Teki Ceria.
                   </p>
                   <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono text-slate-600 tabular-nums">
                     <span>Menang Ludo: {progress.ludoWins ?? 0}x</span>
                     <span aria-hidden="true">·</span>
                     <span>Menang Ular Tangga: {progress.snakesWins ?? 0}x</span>
                     <span aria-hidden="true">·</span>
-                    <span>Rekor Tangkap Bintang: {progress.arcadeBestScore} pts</span>
+                    <span>Tarik Tambang: {progress.tugWins ?? 0}x</span>
                     <span aria-hidden="true">·</span>
-                    <span>
-                      Rekor Cocok Kartu: {progress.memoryBestMoves > 0 ? `${progress.memoryBestMoves} langkah` : 'Belum dimainkan'}
-                    </span>
+                    <span>Susun Kata: {progress.wordScrambleWins ?? 0} kata</span>
                   </div>
                 </div>
 
@@ -449,9 +594,20 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p className="tabular-nums">
-            Arena Cerdas 4 · SDN 4 PUTRAJAWA · Kelas 4 SD · {import.meta.env.VITE_APP_VERSION || 'v1.0'}
-          </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <p className="tabular-nums">
+              Arena Cerdas 4 · SDN 4 PUTRAJAWA · Kelas 4 SD · {import.meta.env.VITE_APP_VERSION || 'v1.0'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setManualUpdateTick((t) => t + 1)}
+              className="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium"
+            >
+              <RefreshCw className="w-3 h-3" aria-hidden="true" />
+              <span>Cek Update APK</span>
+            </button>
+            {updateStatusMsg && <span className="text-slate-600">· {updateStatusMsg}</span>}
+          </div>
           <div className="flex items-center gap-5">
             <button
               type="button"

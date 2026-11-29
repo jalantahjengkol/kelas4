@@ -11,20 +11,35 @@ import {
   Play,
   Dices,
   Grid2x2,
+  Swords,
+  Type,
 } from 'lucide-react';
 import { soundFX } from '../utils/sound';
 import { SnakesLaddersGame } from './SnakesLaddersGame';
 import { LudoGame } from './LudoGame';
+import { TugOfWarMathGame } from './TugOfWarMathGame';
+import { WordScrambleGame } from './WordScrambleGame';
 
-type FunGameTab = 'ludo' | 'ulartangga' | 'tangkap' | 'memori' | 'tekateki';
+type FunGameTab =
+  | 'ludo'
+  | 'ulartangga'
+  | 'tariktambang'
+  | 'susunkata'
+  | 'tangkap'
+  | 'memori'
+  | 'tekateki';
 
 interface FunGamesZoneProps {
   ludoWins: number;
   snakesWins: number;
+  tugWins: number;
+  wordScrambleWins: number;
   arcadeBestScore: number;
   memoryBestMoves: number;
   onLudoWin: (bonusXp: number) => void;
   onSnakesWin: (bonusXp: number) => void;
+  onTugWin: (bonusXp: number) => void;
+  onWordScrambleSolve: (bonusXp: number) => void;
   onArcadeFinish: (score: number) => void;
   onMemoryWin: (moves: number, bonusXp: number) => void;
   onRiddleCorrect: (points: number) => void;
@@ -635,10 +650,14 @@ function RiddleFunGame({ onCorrect }: { onCorrect: (pts: number) => void }) {
 export function FunGamesZone({
   ludoWins,
   snakesWins,
+  tugWins,
+  wordScrambleWins,
   arcadeBestScore,
   memoryBestMoves,
   onLudoWin,
   onSnakesWin,
+  onTugWin,
+  onWordScrambleSolve,
   onArcadeFinish,
   onMemoryWin,
   onRiddleCorrect,
@@ -647,10 +666,10 @@ export function FunGamesZone({
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col gap-4">
         <div>
           <p className="text-sm font-medium text-slate-500 mb-1">
-            Zona Main & Hiburan · Hadiah Bonus XP
+            Zona Main & Hiburan · 7 Permainan Seru · Hadiah Bonus XP & Koin
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             Istirahat Seru Sambil Bermain
@@ -691,6 +710,36 @@ export function FunGamesZone({
           >
             <Dices className="w-4 h-4" aria-hidden="true" />
             <span>Ular Tangga</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'tariktambang'}
+            onClick={() => {
+              soundFX.click();
+              setTab('tariktambang');
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+              tab === 'tariktambang' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Swords className="w-4 h-4" aria-hidden="true" />
+            <span>Tarik Tambang</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'susunkata'}
+            onClick={() => {
+              soundFX.click();
+              setTab('susunkata');
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+              tab === 'susunkata' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Type className="w-4 h-4" aria-hidden="true" />
+            <span>Susun Kata</span>
           </button>
           <button
             type="button"
@@ -743,6 +792,12 @@ export function FunGamesZone({
       {tab === 'ludo' && <LudoGame totalWins={ludoWins} onWin={onLudoWin} />}
       {tab === 'ulartangga' && (
         <SnakesLaddersGame totalWins={snakesWins} onWin={onSnakesWin} />
+      )}
+      {tab === 'tariktambang' && (
+        <TugOfWarMathGame totalWins={tugWins} onWin={onTugWin} />
+      )}
+      {tab === 'susunkata' && (
+        <WordScrambleGame totalSolved={wordScrambleWins} onSolveWord={onWordScrambleSolve} />
       )}
       {tab === 'tangkap' && (
         <CatchStarGame bestScore={arcadeBestScore} onFinish={onArcadeFinish} />
