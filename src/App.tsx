@@ -24,6 +24,7 @@ import { ResilientImage } from './components/ResilientImage';
 import { InteractiveSimulations } from './components/InteractiveSimulations';
 import { GameArena } from './components/GameArena';
 import { ProgressBoard } from './components/ProgressBoard';
+import heroBelajarImg from './assets/images/hero_belajar_nusantara_1795920736568.jpg';
 
 export default function App() {
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
@@ -170,7 +171,7 @@ export default function App() {
                   {/* Right Hero Artwork */}
                   <div className="lg:col-span-6 min-h-[240px] lg:min-h-[380px] bg-slate-100 border-t lg:border-t-0 lg:border-l border-slate-200">
                     <ResilientImage
-                      src="/src/assets/images/hero_belajar_nusantara_1795920736568.jpg"
+                      src={heroBelajarImg}
                       alt="Meja belajar interaktif berisi balok pecahan, kaca pembesar daun, bola dunia Nusantara, dan buku catatan kelas 4 SD"
                       fallbackTitle="Arena Belajar Kelas 4 SD"
                       className="w-full h-full object-cover"

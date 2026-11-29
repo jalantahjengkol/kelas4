@@ -1,4 +1,8 @@
 import { BadgeDef, GameQuestion, SubjectId, SubjectMeta } from '../types/game';
+import missionMatematikaImg from '../assets/images/mission_matematika_1795920736329.jpg';
+import missionIpasImg from '../assets/images/mission_ipas_1795920736965.jpg';
+import missionBahasaImg from '../assets/images/mission_bahasa_1795920737599.jpg';
+import missionPancasilaImg from '../assets/images/mission_pancasila_1795920737589.jpg';
 
 export const SUBJECTS: SubjectMeta[] = [
   {
@@ -7,7 +11,7 @@ export const SUBJECTS: SubjectMeta[] = [
     shortTitle: 'Matematika',
     gameTitle: 'Pabrik Pecahan & Ukur Cepat',
     subtitle: 'Susun potongan pecahan, hitung keliling bangun datar, dan pecahkan soal bilangan cacah.',
-    imagePath: '/src/assets/images/mission_matematika_1795920736329.jpg',
+    imagePath: missionMatematikaImg,
     accentHex: '#2563EB',
     accentBgClass: 'bg-blue-600',
     accentTextClass: 'text-blue-700',
@@ -20,7 +24,7 @@ export const SUBJECTS: SubjectMeta[] = [
     shortTitle: 'IPAS',
     gameTitle: 'Jelajah Ekosistem & Gaya',
     subtitle: 'Urutkan rantai makanan, pahami perubahan wujud benda, gaya magnet, dan sumber energi.',
-    imagePath: '/src/assets/images/mission_ipas_1795920736965.jpg',
+    imagePath: missionIpasImg,
     accentHex: '#059669',
     accentBgClass: 'bg-emerald-600',
     accentTextClass: 'text-emerald-700',
@@ -33,7 +37,7 @@ export const SUBJECTS: SubjectMeta[] = [
     shortTitle: 'Bahasa Indonesia',
     gameTitle: 'Bengkel Kata & Kalimat',
     subtitle: 'Rangkai kalimat berpola SPOK, kenali kata berimbuhan, majas personifikasi, dan ide pokok.',
-    imagePath: '/src/assets/images/mission_bahasa_1795920737599.jpg',
+    imagePath: missionBahasaImg,
     accentHex: '#D97706',
     accentBgClass: 'bg-amber-600',
     accentTextClass: 'text-amber-700',
@@ -46,7 +50,7 @@ export const SUBJECTS: SubjectMeta[] = [
     shortTitle: 'Pancasila',
     gameTitle: 'Benteng Bhinneka Nusantara',
     subtitle: 'Kenali penerapan sila Pancasila, hak dan kewajiban di sekolah, serta budaya daerah Indonesia.',
-    imagePath: '/src/assets/images/mission_pancasila_1795920737589.jpg',
+    imagePath: missionPancasilaImg,
     accentHex: '#DC2626',
     accentBgClass: 'bg-red-600',
     accentTextClass: 'text-red-700',
