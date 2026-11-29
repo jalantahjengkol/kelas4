@@ -40,28 +40,48 @@ jobs:
           rm -rf dist/assets/aistudio dist/src
           (cd dist && zip -r ../Arena-Cerdas-4-Web.zip .)
 
-      - name: Prepare Capacitor Android project & version
+      - name: Prepare Capacitor Android project, version & signing config
+        env:
+          RUN_NUM: ${{ github.run_number }}
         run: |
           npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
 
-      - name: Setup persistent Android signing keystore
-        run: |
-          mkdir -p ~/.android
-          echo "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" | base64 -d > ~/.android/debug.keystore
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          echo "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" | base64 -d > android/app/arena-cerdas.keystore
+          keytool -list -keystore android/app/arena-cerdas.keystore -storepass android -alias androiddebugkey
 
-      - name: Build Debug APK
+          node -e '
+            const fs = require("fs");
+            const path = "android/app/build.gradle";
+            let gradle = fs.readFileSync(path, "utf8");
+            const runNum = process.env.RUN_NUM;
+            if (!/versionCode\s+\d+/.test(gradle)) throw new Error("Missing versionCode");
+            if (!/versionName\s+"[^"]+"/.test(gradle)) throw new Error("Missing versionName");
+            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${runNum}`);
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "1.0.${runNum}"`);
+            const signingBlock = `\n    signingConfigs {\n        release {\n            storeFile file("arena-cerdas.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }\n`;
+            if (!/\bbuildTypes\s*\{/.test(gradle)) throw new Error("Missing buildTypes block");
+            gradle = gradle.replace(/([ \t]*buildTypes\s*\{)/, `${signingBlock}$1`);
+            if (!/buildTypes\s*\{[\s\S]*?\brelease\s*\{/.test(gradle)) throw new Error("Missing release buildType");
+            gradle = gradle.replace(/(buildTypes\s*\{[\s\S]*?\brelease\s*\{)/, "$1\n            signingConfig signingConfigs.release");
+            fs.writeFileSync(path, gradle);
+          '
+          grep -n -E "applicationId|versionCode|versionName|signingConfig|storeFile" android/app/build.gradle
+
+      - name: Build Signed Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Arena-Cerdas-4.apk
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Arena-Cerdas-4.apk
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          APKSIGNER=$(find "$SDK_DIR/build-tools" -name apksigner | sort -V | tail -n 1)
+          AAPT2=$(find "$SDK_DIR/build-tools" -name aapt2 | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs ../Arena-Cerdas-4.apk
+          "$AAPT2" dump badging ../Arena-Cerdas-4.apk | head -n 5
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
