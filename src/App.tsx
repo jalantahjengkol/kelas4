@@ -421,7 +421,9 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>Arena Cerdas 4 · SDN 4 PUTRAJAWA · Pendamping Belajar & Bermain Kelas 4 SD</p>
+          <p className="tabular-nums">
+            Arena Cerdas 4 · SDN 4 PUTRAJAWA · Kelas 4 SD · {import.meta.env.VITE_APP_VERSION || 'v1.0'}
+          </p>
           <div className="flex items-center gap-5">
             <button
               type="button"
