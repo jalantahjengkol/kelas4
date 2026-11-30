@@ -12,6 +12,7 @@ import {
   Coins,
   RefreshCw,
 } from 'lucide-react';
+import { ACTIVE_GRADE, APP_TITLE, GRADE_LABEL, SCHOOL_NAME } from './config/grade';
 import { QUESTIONS, SUBJECTS } from './data/curriculum';
 import { DAILY_QUESTS } from './data/curriculumSummaries';
 import { GameMode, NavSection, PlayerProgress, SubjectId } from './types/game';
@@ -301,10 +302,10 @@ export default function App() {
                   <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-8">
                     <div className="space-y-4">
                       <p className="text-sm font-medium text-slate-500">
-                        Kurikulum Merdeka · 8 Mata Pelajaran · 120 Misi · 7 Game Hiburan
+                        Kurikulum Merdeka · 8 Mata Pelajaran · {QUESTIONS.length} Misi · 7 Game Hiburan
                       </p>
                       <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-slate-900 leading-[1.15] tracking-tight">
-                        Belajar Kelas 4 Jadi Seru Lewat Misi & Permainan
+                        Belajar Kelas {ACTIVE_GRADE} Jadi Seru Lewat Misi & Permainan
                       </h1>
                       <p className="text-base text-slate-600 leading-relaxed max-w-xl">
                         Dilengkapi Rangkuman Materi, Suara Pembaca Soal, Misi Harian, Rapor Mini, serta 7 game seru termasuk Ludo Cerdas, Ular Tangga, Tarik Tambang Matematika, dan Susun Kata.
@@ -335,8 +336,8 @@ export default function App() {
                   <div className="lg:col-span-6 min-h-[240px] lg:min-h-[380px] bg-slate-100 border-t lg:border-t-0 lg:border-l border-slate-200">
                     <ResilientImage
                       src={heroBelajarImg}
-                      alt="Meja belajar interaktif berisi balok pecahan, kaca pembesar daun, bola dunia Nusantara, dan buku catatan kelas 4 SD"
-                      fallbackTitle="Arena Belajar Kelas 4 SD"
+                      alt={`Meja belajar interaktif berisi balok pecahan, kaca pembesar daun, bola dunia Nusantara, dan buku catatan ${GRADE_LABEL}`}
+                      fallbackTitle={`Arena Belajar ${GRADE_LABEL}`}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -406,7 +407,7 @@ export default function App() {
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                 <div>
                   <p className="text-sm font-medium text-slate-500 mb-1">
-                    8 Mata Pelajaran · 120 Tantangan Interaktif (10 Soal Acak per Sesi)
+                    8 Mata Pelajaran · {QUESTIONS.length} Tantangan Interaktif (10 Soal Acak per Sesi)
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
                     Pilih Misi Mata Pelajaran
@@ -596,7 +597,7 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <p className="tabular-nums">
-              Arena Cerdas 4 · SDN 4 PUTRAJAWA · Kelas 4 SD · {import.meta.env.VITE_APP_VERSION || 'v1.0'}
+              {APP_TITLE} · {SCHOOL_NAME} · {GRADE_LABEL} · {import.meta.env.VITE_APP_VERSION || 'v1.0'}
             </p>
             <button
               type="button"

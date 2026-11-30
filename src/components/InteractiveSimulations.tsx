@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GRADE_LABEL } from '../config/grade';
 import { RotateCcw, Snowflake, Droplets, Wind, Scale } from 'lucide-react';
 import { soundFX } from '../utils/sound';
 
@@ -137,7 +138,7 @@ export function InteractiveSimulations() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <p className="text-sm font-medium text-slate-500 mb-1">
-            Simulasi Interaktif · Matematika & IPAS Kelas 4 SD
+            Simulasi Interaktif · Matematika & IPAS {GRADE_LABEL}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             Lab Eksperimen Mini

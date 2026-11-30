@@ -5,11 +5,22 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const targetGrade = process.env.VITE_GRADE || '4';
+
   return {
     base: './',
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'grade-html-meta',
+        transformIndexHtml(html) {
+          return html
+            .replace(/Arena Cerdas 4/g, `Arena Cerdas ${targetGrade}`)
+            .replace(/Kelas 4 SD/g, `Kelas ${targetGrade} SD`)
+            .replace(/kelas 4 SD/g, `kelas ${targetGrade} SD`);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

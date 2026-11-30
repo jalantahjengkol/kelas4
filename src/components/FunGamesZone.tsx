@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GRADE_LABEL } from '../config/grade';
 import {
   Gamepad2,
   Sparkles,
@@ -578,7 +579,7 @@ function RiddleFunGame({ onCorrect }: { onCorrect: (pts: number) => void }) {
       <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
           <h2 className="font-display text-xl font-bold text-slate-900">
-            Teka-Teki Ceria Kelas 4
+            Teka-Teki Ceria {GRADE_LABEL}
           </h2>
           <p className="text-sm text-slate-600">
             Asah kelincahan berpikir lewat tebakan lucu (+40 XP tiap tebakan benar).

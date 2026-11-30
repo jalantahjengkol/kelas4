@@ -1,4 +1,5 @@
 import { NavSection } from '../types/game';
+import { APP_TITLE, SCHOOL_NAME } from '../config/grade';
 
 interface TopBarProps {
   activeSection: NavSection;
@@ -25,10 +26,10 @@ export function TopBar({ activeSection, onNavigate, onQuickPlay }: TopBarProps) 
           className="flex flex-col items-start text-left shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
         >
           <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
-            Arena Cerdas 4
+            {APP_TITLE}
           </span>
           <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-blue-700 leading-tight whitespace-nowrap">
-            SDN 4 PUTRAJAWA
+            {SCHOOL_NAME}
           </span>
         </button>
 

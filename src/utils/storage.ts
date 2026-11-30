@@ -1,7 +1,8 @@
 import { DailyQuestProgress, PlayerProgress, SubjectId, SubjectStats } from '../types/game';
+import { ACTIVE_GRADE, DEFAULT_PLAYER_NAME } from '../config/grade';
 import { BADGES } from '../data/curriculum';
 
-const STORAGE_KEY = 'arena_cerdas_4_progress_v2';
+const STORAGE_KEY = `arena_cerdas_${ACTIVE_GRADE}_progress_v2`;
 const LEGACY_STORAGE_KEY = 'arena_cerdas_4_progress_v1';
 
 export function getTodayDateKey(): string {
@@ -45,7 +46,7 @@ const emptyStats = (): SubjectStats => ({
 });
 
 export const DEFAULT_PROGRESS: PlayerProgress = {
-  playerName: 'Siswa Kelas 4',
+  playerName: DEFAULT_PLAYER_NAME,
   totalXp: 0,
   coins: 20,
   avatarId: 'garuda_muda',
@@ -76,7 +77,9 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
 export function loadProgress(): PlayerProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ||
+      (ACTIVE_GRADE === 4 ? localStorage.getItem(LEGACY_STORAGE_KEY) : null);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
     return {

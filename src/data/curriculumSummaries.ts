@@ -1,4 +1,7 @@
 import { SubjectId } from '../types/game';
+import { ACTIVE_GRADE } from '../config/grade';
+import { LOWER_SUMMARIES } from './gradesLower';
+import { UPPER_SUMMARIES } from './gradesUpper';
 
 export interface SubjectSummary {
   title: string;
@@ -6,7 +9,7 @@ export interface SubjectSummary {
   quickExamples: { label: string; value: string }[];
 }
 
-export const SUBJECT_SUMMARIES: Record<SubjectId, SubjectSummary> = {
+const GRADE_4_SUMMARIES: Record<SubjectId, SubjectSummary> = {
   matematika: {
     title: 'Inti Materi Matematika Kelas 4',
     keyPoints: [
@@ -113,6 +116,17 @@ export const SUBJECT_SUMMARIES: Record<SubjectId, SubjectSummary> = {
   },
 };
 
+const ALL_SUMMARIES: Record<1 | 2 | 3 | 4 | 5 | 6, Record<SubjectId, SubjectSummary>> = {
+  1: LOWER_SUMMARIES[1],
+  2: LOWER_SUMMARIES[2],
+  3: LOWER_SUMMARIES[3],
+  4: GRADE_4_SUMMARIES,
+  5: UPPER_SUMMARIES[5],
+  6: UPPER_SUMMARIES[6],
+};
+
+export const SUBJECT_SUMMARIES: Record<SubjectId, SubjectSummary> = ALL_SUMMARIES[ACTIVE_GRADE];
+
 export interface AvatarDef {
   id: string;
   name: string;
@@ -154,7 +168,7 @@ export const AVATAR_CATALOG: AvatarDef[] = [
   {
     id: 'kapten_bola',
     name: 'Kapten Sehat',
-    role: 'Atlet Kelas 4',
+    role: 'Atlet SD Hebat',
     cost: 80,
     bgHex: '#FEF3C7',
     accentHex: '#D97706',

@@ -13,8 +13,12 @@ permissions:
   contents: write
 
 jobs:
-  build-android-apk:
+  build-grades:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        grade: [1, 2, 3, 4, 5, 6]
 
     steps:
       - name: Checkout repository
@@ -31,19 +35,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & build web app
+      - name: Install dependencies & build web app (Kelas ${{ matrix.grade }})
         env:
+          VITE_GRADE: ${{ matrix.grade }}
           VITE_APP_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
         run: |
           npm install --legacy-peer-deps
           npm run build
           rm -rf dist/assets/aistudio dist/src
-          (cd dist && zip -r ../Arena-Cerdas-4-Web.zip .)
+          (cd dist && zip -r ../Arena-Cerdas-${{ matrix.grade }}-Web.zip .)
 
-      - name: Prepare Capacitor Android project, version & signing config
+      - name: Prepare Capacitor Android project, version & signing config (Kelas ${{ matrix.grade }})
         env:
+          TARGET_GRADE: ${{ matrix.grade }}
           RUN_NUM: ${{ github.run_number }}
         run: |
+          node -e '
+            const fs = require("fs");
+            const grade = process.env.TARGET_GRADE;
+            const cfg = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+            cfg.appId = `id.my.sdn4putrajawa.arenacerdas${grade}`;
+            cfg.appName = `Arena Cerdas ${grade} - SDN 4 PUTRAJAWA`;
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
+          '
           npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           if [ ! -d "android" ]; then
             npx cap add android
@@ -71,33 +85,44 @@ jobs:
           '
           grep -n -E "applicationId|versionCode|versionName|signingConfig|storeFile" android/app/build.gradle
 
-      - name: Build Signed Release APK
+      - name: Build Signed Release APK (Kelas ${{ matrix.grade }})
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../Arena-Cerdas-4.apk
+          cp app/build/outputs/apk/release/app-release.apk ../Arena-Cerdas-${{ matrix.grade }}.apk
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           APKSIGNER=$(find "$SDK_DIR/build-tools" -name apksigner | sort -V | tail -n 1)
           AAPT2=$(find "$SDK_DIR/build-tools" -name aapt2 | sort -V | tail -n 1)
-          "$APKSIGNER" verify --print-certs ../Arena-Cerdas-4.apk
-          "$AAPT2" dump badging ../Arena-Cerdas-4.apk | head -n 5
+          "$APKSIGNER" verify --print-certs ../Arena-Cerdas-${{ matrix.grade }}.apk
+          "$AAPT2" dump badging ../Arena-Cerdas-${{ matrix.grade }}.apk | head -n 5
 
-      - name: Upload Build Artifacts
+      - name: Upload Build Artifacts (Kelas ${{ matrix.grade }})
         uses: actions/upload-artifact@v4
         with:
-          name: Arena-Cerdas-4-Builds
+          name: grade-${{ matrix.grade }}-builds
           path: |
-            Arena-Cerdas-4.apk
-            Arena-Cerdas-4-Web.zip
+            Arena-Cerdas-${{ matrix.grade }}.apk
+            Arena-Cerdas-${{ matrix.grade }}-Web.zip
 
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+  publish-release:
+    needs: build-grades
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all grade build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Create GitHub Release (Grades 1-6)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
-          name: "Arena Cerdas 4 (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }})"
-          files: |
-            Arena-Cerdas-4.apk
-            Arena-Cerdas-4-Web.zip
+          name: "Arena Cerdas SD Kelas 1–6 (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }})"
+          files: release-assets/*
           generate_release_notes: true

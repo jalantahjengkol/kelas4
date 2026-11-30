@@ -1,9 +1,226 @@
 import { BadgeDef, GameQuestion, SubjectId, SubjectMeta } from '../types/game';
+import { ACTIVE_GRADE } from '../config/grade';
 import missionMatematikaImg from '../assets/images/mission_matematika_1795920736329.jpg';
 import missionIpasImg from '../assets/images/mission_ipas_1795920736965.jpg';
 import missionBahasaImg from '../assets/images/mission_bahasa_1795920737599.jpg';
 import missionPancasilaImg from '../assets/images/mission_pancasila_1795920737589.jpg';
 import { EXTRA_QUESTIONS } from './curriculumExtra';
+import { GRADE_1_QUESTIONS, GRADE_2_QUESTIONS, GRADE_3_QUESTIONS } from './gradesLower';
+import { GRADE_5_QUESTIONS, GRADE_6_QUESTIONS } from './gradesUpper';
+
+const COUNT_LABEL = ACTIVE_GRADE === 4 ? '15 Tantangan' : '10 Tantangan';
+
+const GRADE_COPY: Record<
+  1 | 2 | 3 | 4 | 5 | 6,
+  Record<SubjectId, { subtitle: string; topics: string }>
+> = {
+  1: {
+    matematika: {
+      subtitle: 'Kenali bilangan 1–20, penjumlahan & pengurangan dasar, bangun datar sederhana, dan pecahan 1/2.',
+      topics: 'Bilangan 1-20 · Bangun Datar',
+    },
+    ipas: {
+      subtitle: 'Mengenal pancaindra, merawat kebersihan tubuh, hewan peliharaan, bagian tumbuhan, dan benda langit.',
+      topics: 'Pancaindra · Tubuh · Alam',
+    },
+    bahasa: {
+      subtitle: 'Membaca huruf vokal-konsonan, suku kata, kalimat sederhana, dan menyimak cerita anak.',
+      topics: 'Huruf · Suku Kata · Kalimat',
+    },
+    pancasila: {
+      subtitle: 'Mengenal lambang sila Pancasila, berdoa, rukun bersama keluarga, dan menaati aturan di rumah.',
+      topics: 'Lambang Sila · Aturan Rumah',
+    },
+    inggris: {
+      subtitle: 'Belajar sapaan (greetings), angka 1–10, warna dasar, anggota keluarga, dan hewan jinak.',
+      topics: 'Greetings · Colors · Numbers',
+    },
+    sunda: {
+      subtitle: 'Kenal kecap sapopoé, wilangan hiji nepi ka sapuluh, sapaan sopan, jeung ngaran sasatoan.',
+      topics: 'Wilangan · Sapaan · Sasatoan',
+    },
+    pjok: {
+      subtitle: 'Gerak dasar jalan-lari-lompat, sikap berdiri seimbang, menjaga kuku dan kebersihan gigi.',
+      topics: 'Gerak Dasar · Kebersihan Diri',
+    },
+    seni: {
+      subtitle: 'Mengenal warna dasar, bentuk garis dan lengkung, lagu anak Nusantara, dan tepuk berirama.',
+      topics: 'Warna Dasar · Lagu · Irama',
+    },
+  },
+  2: {
+    matematika: {
+      subtitle: 'Bilangan ratusan, penjumlahan-pengurangan bersusun, perkalian dasar, satuan meter, dan baca jam.',
+      topics: 'Ratusan · Perkalian · Jam',
+    },
+    ipas: {
+      subtitle: 'Wujud benda padat-cair-gas, pertumbuhan hewan dan tumbuhan, serta merawat lingkungan sekitar.',
+      topics: 'Wujud Benda · Pertumbuhan',
+    },
+    bahasa: {
+      subtitle: 'Huruf kapital pada nama orang, tanda tanya dan titik, puisi anak, serta menyusun kalimat runtut.',
+      topics: 'Huruf Kapital · Tanda Baca',
+    },
+    pancasila: {
+      subtitle: 'Menerapkan sila Pancasila di sekolah, piket bersama, sopan santun, dan mengenal keberagaman teman.',
+      topics: 'Tata Tertib · Kerja Sama',
+    },
+    inggris: {
+      subtitle: 'Kosakata buah-buahan, benda di ruang kelas, nama hari, perasaan, dan ungkapan kepemilikan.',
+      topics: 'Fruits · School · Days',
+    },
+    sunda: {
+      subtitle: 'Basa lemes ka sepuh jeung guru, kaulinan barudak, alam sabudeureun, jeung nyusun kalimah pondok.',
+      topics: 'Basa Lemes · Kaulinan',
+    },
+    pjok: {
+      subtitle: 'Gerak lokomotor-nonlokomotor, senam ketangkasan sederhana, keseimbangan, dan jajan sehat.',
+      topics: 'Ketangkasan · Jajan Sehat',
+    },
+    seni: {
+      subtitle: 'Kolase bahan alam, membuat karya lipat origami, mengenal alat musik ritmis, dan lagu daerah.',
+      topics: 'Kolase · Ritmis · Tari',
+    },
+  },
+  3: {
+    matematika: {
+      subtitle: 'Bilangan ribuan, sifat pertukaran hitung, keliling bangun datar, pecahan 1/4–3/4, dan satuan berat.',
+      topics: 'Ribuan · Keliling · Pecahan',
+    },
+    ipas: {
+      subtitle: 'Ciri makhluk hidup, penggolongan hewan, perubahan cuaca, wujud benda, dan hemat energi listrik.',
+      topics: 'Makhluk Hidup · Cuaca · Energi',
+    },
+    bahasa: {
+      subtitle: 'Ide pokok paragraf, amanat dongeng, kata baku sesuai EYD, sinonim-antonim, dan pola SPOK.',
+      topics: 'Ide Pokok · Kata Baku · SPOK',
+    },
+    pancasila: {
+      subtitle: 'Makna Bhinneka Tunggal Ika, keseimbangan hak dan kewajiban, musyawarah kelas, dan budaya daerah.',
+      topics: 'Bhinneka · Hak-Kewajiban',
+    },
+    inggris: {
+      subtitle: 'Kosakata hobi, makanan-minuman, cuaca, nama bulan, dan menyusun kalimat deskriptif sederhana.',
+      topics: 'Hobbies · Weather · Months',
+    },
+    sunda: {
+      subtitle: 'Usum-usuman (ngijih jeung halodo), dongéng Sakadang Kancil, tatakrama, jeung kalimah pananya.',
+      topics: 'Usum · Dongéng · Tatakrama',
+    },
+    pjok: {
+      subtitle: 'Kombinasi lari dan lompat, kelincahan, sportivitas permainan tim, gizi seimbang, dan P3K ringan.',
+      topics: 'Kombinasi Gerak · Gizi · P3K',
+    },
+    seni: {
+      subtitle: 'Gambar dekoratif, karya 3 dimensi tanah liat, dinamika lagu, pianika, dan pencampuran warna sekunder.',
+      topics: 'Dekoratif · 3D · Warna',
+    },
+  },
+  4: {
+    matematika: {
+      subtitle: 'Susun potongan pecahan, hitung keliling dan luas bangun datar, sudut, KPK-FPB, dan bilangan cacah.',
+      topics: 'Pecahan · Bangun Datar',
+    },
+    ipas: {
+      subtitle: 'Urutkan rantai makanan, siklus air, metamorfosis, wujud benda, gaya magnet, dan sumber energi.',
+      topics: 'Ekosistem · Energi',
+    },
+    bahasa: {
+      subtitle: 'Rangkai kalimat berpola SPOK, kenali imbuhan, majas personifikasi, sinonim-antonim, dan ide pokok.',
+      topics: 'SPOK · Majas · Bacaan',
+    },
+    pancasila: {
+      subtitle: 'Kenali penerapan sila Pancasila, musyawarah, hak-kewajiban, serta ragam budaya daerah Indonesia.',
+      topics: 'Pancasila · Budaya',
+    },
+    inggris: {
+      subtitle: 'Susun kalimat bahasa Inggris, baca jam, benda di kelas, ruangan rumah, makanan, dan kosakata harian.',
+      topics: 'Vocabulary · Sentence',
+    },
+    sunda: {
+      subtitle: 'Undak-usuk basa lemes, susun kalimah Sunda, wilangan, ngaran sasatoan, kaulinan, jeung kadaharan khas.',
+      topics: 'Basa Lemes · Kalimah',
+    },
+    pjok: {
+      subtitle: 'Gerak lokomotor-manipulatif, permainan bola besar & kasti, gizi seimbang, keselamatan air, dan P3K.',
+      topics: 'Gerak Dasar · Gizi · P3K',
+    },
+    seni: {
+      subtitle: 'Warna primer-sekunder, tangga nada, alat musik ritmis, kolase, batik, pola lantai tari, dan origami.',
+      topics: 'Seni Rupa · Musik · Tari',
+    },
+  },
+  5: {
+    matematika: {
+      subtitle: 'Operasi pecahan campuran & desimal, volume balok-kubus, kecepatan jarak-waktu, skala peta, dan KPK-FPB.',
+      topics: 'Pecahan · Volume · Kecepatan',
+    },
+    ipas: {
+      subtitle: 'Sistem pernapasan & pencernaan manusia, sifat cahaya, perpindahan kalor, negara maritim, dan Proklamasi.',
+      topics: 'Organ Tubuh · Cahaya · Kalor',
+    },
+    bahasa: {
+      subtitle: 'Majas hiperbola, kalimat langsung, teks eksplanasi ilmiah, surat resmi, pantun, serta fakta dan opini.',
+      topics: 'Eksplanasi · Pantun · Majas',
+    },
+    pancasila: {
+      subtitle: 'Sejarah lahirnya Pancasila, norma masyarakat dan hukum, semangat gotong royong, dan rumah adat Nusantara.',
+      topics: 'Norma Hukum · Gotong Royong',
+    },
+    inggris: {
+      subtitle: 'Taste of food, asking prices, health & dentist, comparative adjectives, public places, dan ordinal numbers.',
+      topics: 'Comparison · Shopping · Health',
+    },
+    sunda: {
+      subtitle: 'Kawih jeung pupuh Sunda, paribasa hirup, kadaharan peuyeum, leuit tradisional, jeung tatakrama bertamu.',
+      topics: 'Kawih · Pupuh · Paribasa',
+    },
+    pjok: {
+      subtitle: 'Operan sepak bola, passing bawah voli, start jongkok sprint, pencak silat, senam lantai, dan bahaya rokok.',
+      topics: 'Bola Besar · Atletik · Silat',
+    },
+    seni: {
+      subtitle: 'Ritme visual, kerajinan simpul makrame, tangga nada mayor-minor, tari piring, canting batik, dan ansambel.',
+      topics: 'Makrame · Mayor-Minor · Batik',
+    },
+  },
+  6: {
+    matematika: {
+      subtitle: 'Bilangan bulat negatif, hitung campuran, keliling-luas lingkaran, volume tabung, rasio, dan rata-rata.',
+      topics: 'Bilangan Bulat · Lingkaran · Mean',
+    },
+    ipas: {
+      subtitle: 'Sendi gerak, rangkaian listrik paralel, tata surya, rotasi bumi, gerhana matahari, dan Sumpah Pemuda.',
+      topics: 'Listrik · Tata Surya · Sejarah',
+    },
+    bahasa: {
+      subtitle: 'Teks pidato persuasif, laporan pengamatan, pengisian formulir resmi, kalimat efektif, kata baku, dan idiom.',
+      topics: 'Pidato · Laporan · Kata Baku',
+    },
+    pancasila: {
+      subtitle: 'UUD 1945 & Pasal pendidikan, peran Indonesia di ASEAN, toleransi, kepemimpinan amanah, dan bela negara.',
+      topics: 'UUD 1945 · ASEAN · Demokrasi',
+    },
+    inggris: {
+      subtitle: 'Simple Past Tense (yesterday/went), Simple Future (will), asking directions, feelings, dan question words.',
+      topics: 'Past Tense · Future · Directions',
+    },
+    sunda: {
+      subtitle: 'Biantara (pidato Sunda), babasan Sunda, kalimah pasif, pahlawan Dewi Sartika, jeung téknologi positif.',
+      topics: 'Biantara · Babasan · Pasif',
+    },
+    pjok: {
+      subtitle: 'Dribbling basket, smash bulu tangkis, lari estafet, senam irama, kebugaran sit-up, dan keselamatan air.',
+      topics: 'Basket · Estafet · Irama',
+    },
+    seni: {
+      subtitle: 'Desain poster reklame, teknik pahat patung, interval nada, tari kreasi daerah, Sasando, dan daur ulang.',
+      topics: 'Poster · Patung · Kreasi',
+    },
+  },
+};
+
+const gradeMeta = GRADE_COPY[ACTIVE_GRADE];
 
 export const SUBJECTS: SubjectMeta[] = [
   {
@@ -11,100 +228,100 @@ export const SUBJECTS: SubjectMeta[] = [
     title: 'Matematika',
     shortTitle: 'Matematika',
     gameTitle: 'Pabrik Pecahan & Ukur Cepat',
-    subtitle: 'Susun potongan pecahan, hitung keliling dan luas bangun datar, sudut, KPK-FPB, dan bilangan cacah.',
+    subtitle: gradeMeta.matematika.subtitle,
     imagePath: missionMatematikaImg,
     accentHex: '#2563EB',
     accentBgClass: 'bg-blue-600',
     accentTextClass: 'text-blue-700',
     accentBorderClass: 'border-blue-200',
-    topicsLabel: '15 Tantangan · Pecahan · Bangun Datar',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.matematika.topics}`,
   },
   {
     id: 'ipas',
     title: 'IPAS (Alam & Sosial)',
     shortTitle: 'IPAS',
     gameTitle: 'Jelajah Ekosistem & Gaya',
-    subtitle: 'Urutkan rantai makanan, siklus air, metamorfosis, wujud benda, gaya magnet, dan sumber energi.',
+    subtitle: gradeMeta.ipas.subtitle,
     imagePath: missionIpasImg,
     accentHex: '#059669',
     accentBgClass: 'bg-emerald-600',
     accentTextClass: 'text-emerald-700',
     accentBorderClass: 'border-emerald-200',
-    topicsLabel: '15 Tantangan · Ekosistem · Energi',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.ipas.topics}`,
   },
   {
     id: 'bahasa',
     title: 'Bahasa Indonesia',
     shortTitle: 'Bahasa Indonesia',
     gameTitle: 'Bengkel Kata & Kalimat',
-    subtitle: 'Rangkai kalimat berpola SPOK, kenali imbuhan, majas personifikasi, sinonim-antonim, dan ide pokok.',
+    subtitle: gradeMeta.bahasa.subtitle,
     imagePath: missionBahasaImg,
     accentHex: '#D97706',
     accentBgClass: 'bg-amber-600',
     accentTextClass: 'text-amber-700',
     accentBorderClass: 'border-amber-200',
-    topicsLabel: '15 Tantangan · SPOK · Majas · Bacaan',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.bahasa.topics}`,
   },
   {
     id: 'pancasila',
     title: 'Pendidikan Pancasila',
     shortTitle: 'Pancasila',
     gameTitle: 'Benteng Bhinneka Nusantara',
-    subtitle: 'Kenali penerapan sila Pancasila, musyawarah, hak-kewajiban, serta ragam budaya daerah Indonesia.',
+    subtitle: gradeMeta.pancasila.subtitle,
     imagePath: missionPancasilaImg,
     accentHex: '#DC2626',
     accentBgClass: 'bg-red-600',
     accentTextClass: 'text-red-700',
     accentBorderClass: 'border-red-200',
-    topicsLabel: '15 Tantangan · Pancasila · Budaya',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.pancasila.topics}`,
   },
   {
     id: 'inggris',
     title: 'Bahasa Inggris',
     shortTitle: 'Bahasa Inggris',
-    gameTitle: 'English Adventure Grade 4',
-    subtitle: 'Susun kalimat bahasa Inggris, baca jam, benda di kelas, ruangan rumah, makanan, dan kosakata harian.',
+    gameTitle: `English Adventure Grade ${ACTIVE_GRADE}`,
+    subtitle: gradeMeta.inggris.subtitle,
     accentHex: '#0284C7',
     accentBgClass: 'bg-sky-600',
     accentTextClass: 'text-sky-700',
     accentBorderClass: 'border-sky-200',
-    topicsLabel: '15 Tantangan · Vocabulary · Sentence',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.inggris.topics}`,
   },
   {
     id: 'sunda',
     title: 'Basa Sunda',
     shortTitle: 'Basa Sunda',
     gameTitle: 'Diajar Basa & Budaya Sunda',
-    subtitle: 'Undak-usuk basa lemes, susun kalimah Sunda, wilangan, ngaran sasatoan, kaulinan, jeung kadaharan khas.',
+    subtitle: gradeMeta.sunda.subtitle,
     accentHex: '#0D9488',
     accentBgClass: 'bg-teal-600',
     accentTextClass: 'text-teal-700',
     accentBorderClass: 'border-teal-200',
-    topicsLabel: '15 Tantangan · Basa Lemes · Kalimah',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.sunda.topics}`,
   },
   {
     id: 'pjok',
     title: 'PJOK (Olahraga & Kesehatan)',
     shortTitle: 'PJOK',
     gameTitle: 'Arena Bugar & Sportif',
-    subtitle: 'Gerak lokomotor-manipulatif, permainan bola besar & kasti, gizi seimbang, keselamatan air, dan P3K.',
+    subtitle: gradeMeta.pjok.subtitle,
     accentHex: '#16A34A',
     accentBgClass: 'bg-green-600',
     accentTextClass: 'text-green-700',
     accentBorderClass: 'border-green-200',
-    topicsLabel: '15 Tantangan · Gerak Dasar · Gizi · P3K',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.pjok.topics}`,
   },
   {
     id: 'seni',
     title: 'Seni Budaya (SBdP)',
     shortTitle: 'Seni Budaya',
     gameTitle: 'Studio Warna & Irama Nusantara',
-    subtitle: 'Warna primer-sekunder, tangga nada, alat musik ritmis, kolase, batik, pola lantai tari, dan origami.',
+    subtitle: gradeMeta.seni.subtitle,
     accentHex: '#7C3AED',
     accentBgClass: 'bg-violet-600',
     accentTextClass: 'text-violet-700',
     accentBorderClass: 'border-violet-200',
-    topicsLabel: '15 Tantangan · Seni Rupa · Musik · Tari',
+    topicsLabel: `${COUNT_LABEL} · ${gradeMeta.seni.topics}`,
   },
 ];
 
@@ -164,7 +381,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     id: 'atlet_sehat',
-    title: 'Atlet Bugar Kelas 4',
+    title: `Atlet Bugar Kelas ${ACTIVE_GRADE}`,
     description: 'Menyelesaikan misi PJOK dengan minimal 2 bintang.',
     subject: 'pjok',
     requirementLabel: 'Minimal 2 bintang di PJOK',
@@ -184,7 +401,7 @@ export const BADGES: BadgeDef[] = [
   },
   {
     id: 'juara_kelas_4',
-    title: 'Juara Umum Kelas 4',
+    title: `Juara Umum Kelas ${ACTIVE_GRADE}`,
     description: 'Mengumpulkan minimal 16 bintang dari seluruh mata pelajaran.',
     requirementLabel: 'Total 16 bintang terkumpul',
   },
@@ -967,4 +1184,15 @@ const CORE_QUESTIONS: GameQuestion[] = [
   },
 ];
 
-export const QUESTIONS: GameQuestion[] = [...CORE_QUESTIONS, ...EXTRA_QUESTIONS];
+const GRADE_4_QUESTIONS: GameQuestion[] = [...CORE_QUESTIONS, ...EXTRA_QUESTIONS];
+
+const QUESTIONS_BY_GRADE: Record<1 | 2 | 3 | 4 | 5 | 6, GameQuestion[]> = {
+  1: GRADE_1_QUESTIONS,
+  2: GRADE_2_QUESTIONS,
+  3: GRADE_3_QUESTIONS,
+  4: GRADE_4_QUESTIONS,
+  5: GRADE_5_QUESTIONS,
+  6: GRADE_6_QUESTIONS,
+};
+
+export const QUESTIONS: GameQuestion[] = QUESTIONS_BY_GRADE[ACTIVE_GRADE];

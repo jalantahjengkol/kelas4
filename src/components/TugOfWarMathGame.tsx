@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bot, RotateCcw, Sparkles, Trophy, Users } from 'lucide-react';
+import { ACTIVE_GRADE } from '../config/grade';
 import { soundFX } from '../utils/sound';
 
 interface TugOfWarMathGameProps {
@@ -22,31 +23,89 @@ function makeChallenge(): MathChallenge {
   let answer = 0;
   let prompt = '';
 
-  if (opPick < 0.35) {
-    a = 12 + Math.floor(Math.random() * 45);
-    b = 11 + Math.floor(Math.random() * 39);
-    answer = a + b;
-    prompt = `${a} + ${b} = ?`;
-  } else if (opPick < 0.65) {
-    a = 35 + Math.floor(Math.random() * 55);
-    b = 10 + Math.floor(Math.random() * (a - 15));
-    answer = a - b;
-    prompt = `${a} - ${b} = ?`;
-  } else if (opPick < 0.85) {
-    a = 3 + Math.floor(Math.random() * 10);
-    b = 4 + Math.floor(Math.random() * 9);
-    answer = a * b;
-    prompt = `${a} × ${b} = ?`;
+  if (ACTIVE_GRADE === 1) {
+    // Kelas 1: + dan - hingga 20
+    if (opPick < 0.55) {
+      a = 1 + Math.floor(Math.random() * 10);
+      b = 1 + Math.floor(Math.random() * 10);
+      answer = a + b;
+      prompt = `${a} + ${b} = ?`;
+    } else {
+      a = 6 + Math.floor(Math.random() * 14);
+      b = 1 + Math.floor(Math.random() * (a - 1));
+      answer = a - b;
+      prompt = `${a} - ${b} = ?`;
+    }
+  } else if (ACTIVE_GRADE === 2) {
+    // Kelas 2: +, - hingga 100 dan perkalian dasar 2..5
+    if (opPick < 0.4) {
+      a = 10 + Math.floor(Math.random() * 40);
+      b = 5 + Math.floor(Math.random() * 35);
+      answer = a + b;
+      prompt = `${a} + ${b} = ?`;
+    } else if (opPick < 0.75) {
+      a = 20 + Math.floor(Math.random() * 50);
+      b = 5 + Math.floor(Math.random() * (a - 8));
+      answer = a - b;
+      prompt = `${a} - ${b} = ?`;
+    } else {
+      a = 2 + Math.floor(Math.random() * 4);
+      b = 2 + Math.floor(Math.random() * 8);
+      answer = a * b;
+      prompt = `${a} × ${b} = ?`;
+    }
+  } else if (ACTIVE_GRADE >= 5) {
+    // Kelas 5-6: bilangan lebih besar + operasi perkalian/pembagian menantang
+    if (opPick < 0.3) {
+      a = 25 + Math.floor(Math.random() * 75);
+      b = 18 + Math.floor(Math.random() * 65);
+      answer = a + b;
+      prompt = `${a} + ${b} = ?`;
+    } else if (opPick < 0.55) {
+      a = 60 + Math.floor(Math.random() * 90);
+      b = 15 + Math.floor(Math.random() * (a - 20));
+      answer = a - b;
+      prompt = `${a} - ${b} = ?`;
+    } else if (opPick < 0.8) {
+      a = 6 + Math.floor(Math.random() * 12);
+      b = 5 + Math.floor(Math.random() * 11);
+      answer = a * b;
+      prompt = `${a} × ${b} = ?`;
+    } else {
+      b = 4 + Math.floor(Math.random() * 9);
+      answer = 5 + Math.floor(Math.random() * 14);
+      a = b * answer;
+      prompt = `${a} ÷ ${b} = ?`;
+    }
   } else {
-    b = 2 + Math.floor(Math.random() * 8);
-    answer = 3 + Math.floor(Math.random() * 11);
-    a = b * answer;
-    prompt = `${a} ÷ ${b} = ?`;
+    // Kelas 3-4: +, -, ×, ÷ seimbang
+    if (opPick < 0.35) {
+      a = 12 + Math.floor(Math.random() * 45);
+      b = 11 + Math.floor(Math.random() * 39);
+      answer = a + b;
+      prompt = `${a} + ${b} = ?`;
+    } else if (opPick < 0.65) {
+      a = 35 + Math.floor(Math.random() * 55);
+      b = 10 + Math.floor(Math.random() * (a - 15));
+      answer = a - b;
+      prompt = `${a} - ${b} = ?`;
+    } else if (opPick < 0.85) {
+      a = 3 + Math.floor(Math.random() * 10);
+      b = 4 + Math.floor(Math.random() * 9);
+      answer = a * b;
+      prompt = `${a} × ${b} = ?`;
+    } else {
+      b = 2 + Math.floor(Math.random() * 8);
+      answer = 3 + Math.floor(Math.random() * 11);
+      a = b * answer;
+      prompt = `${a} ÷ ${b} = ?`;
+    }
   }
 
   const wrongSet = new Set<number>([answer]);
   while (wrongSet.size < 4) {
-    const delta = (Math.floor(Math.random() * 9) + 1) * (Math.random() < 0.5 ? 1 : -1);
+    const spread = ACTIVE_GRADE === 1 ? 5 : 9;
+    const delta = (Math.floor(Math.random() * spread) + 1) * (Math.random() < 0.5 ? 1 : -1);
     const candidate = answer + delta;
     if (candidate > 0) wrongSet.add(candidate);
   }

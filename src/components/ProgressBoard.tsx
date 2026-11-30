@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Star,
 } from 'lucide-react';
+import { ACTIVE_GRADE, APP_TITLE, DEFAULT_PLAYER_NAME, GRADE_LABEL, SCHOOL_NAME } from '../config/grade';
 import { BADGES, SUBJECTS } from '../data/curriculum';
 import { AVATAR_CATALOG, DAILY_QUESTS } from '../data/curriculumSummaries';
 import { PlayerProgress, SubjectId } from '../types/game';
@@ -52,10 +53,10 @@ function downloadMiniReportPng(progress: PlayerProgress, totalStars: number) {
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText('RAPOR MINI SISWA — ARENA CERDAS 4', 72, 90);
+  ctx.fillText(`RAPOR MINI SISWA — ${APP_TITLE.toUpperCase()}`, 72, 90);
   ctx.font = '600 20px sans-serif';
   ctx.fillStyle = '#DBEAFE';
-  ctx.fillText('SDN 4 PUTRAJAWA · Kurikulum Merdeka Kelas 4 SD', 72, 128);
+  ctx.fillText(`${SCHOOL_NAME} · Kurikulum Merdeka ${GRADE_LABEL}`, 72, 128);
 
   const avatar = AVATAR_CATALOG.find((a) => a.id === progress.avatarId) || AVATAR_CATALOG[0];
 
@@ -153,13 +154,13 @@ function downloadMiniReportPng(progress: PlayerProgress, totalStars: number) {
   ctx.fillStyle = '#64748B';
   ctx.font = '500 14px sans-serif';
   ctx.fillText(
-    'Dokumen ringkasan belajar mandiri siswa · Arena Cerdas 4 SDN 4 PUTRAJAWA',
+    `Dokumen ringkasan belajar mandiri siswa · ${APP_TITLE} ${SCHOOL_NAME}`,
     72,
     766
   );
 
   const link = document.createElement('a');
-  link.download = `Rapor-Arena-Cerdas-4-${progress.playerName.replace(/\s+/g, '-')}.png`;
+  link.download = `Rapor-Arena-Cerdas-${ACTIVE_GRADE}-${progress.playerName.replace(/\s+/g, '-')}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
@@ -214,7 +215,7 @@ export function ProgressBoard({
           </div>
           <div>
             <p className="text-sm font-medium text-slate-500 mb-1">
-              {currentAvatar.name} · {currentAvatar.role} · Kelas 4 SD
+              {currentAvatar.name} · {currentAvatar.role} · {GRADE_LABEL}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
               Papan Bintang {progress.playerName}
@@ -530,7 +531,7 @@ export function ProgressBoard({
               type="button"
               onClick={() => {
                 onResetProgress();
-                setNameInput('Siswa Kelas 4');
+                setNameInput(DEFAULT_PLAYER_NAME);
                 setConfirmReset(false);
               }}
               className="px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"

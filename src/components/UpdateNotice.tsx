@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
+import { APK_ASSET_NAME } from '../config/grade';
 
 interface ReleaseInfo {
   version: string;
@@ -54,7 +55,9 @@ export function UpdateNotice({
           assets?: { name?: string; browser_download_url?: string }[];
         };
         const latestTag = data.tag_name || '';
-        const apkAsset = data.assets?.find((a) => a.name?.endsWith('.apk'));
+        const apkAsset =
+          data.assets?.find((a) => a.name === APK_ASSET_NAME) ||
+          data.assets?.find((a) => a.name?.endsWith('.apk'));
         if (!latestTag || !apkAsset?.browser_download_url || cancelled) return;
 
         const baseCompare = currentVersion || 'v1.0.0';
@@ -89,7 +92,7 @@ export function UpdateNotice({
         <div className="flex items-center gap-2 shrink-0">
           <a
             href={release.apkUrl}
-            download="Arena-Cerdas-4.apk"
+            download={APK_ASSET_NAME}
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
           >
